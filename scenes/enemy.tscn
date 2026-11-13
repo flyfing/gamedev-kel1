@@ -1,0 +1,31 @@
+[gd_scene format=3 uid="uid://b8d3k5f2u4y6v"]
+
+[ext_resource type="Script" uid="uid://h88rl0gih46t" path="res://script/enemy.gd" id="1_enemy"]
+[ext_resource type="Texture2D" uid="uid://bdm11s4shfsw2" path="res://icon.svg" id="2_icon"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 8.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_attack"]
+resource_local_to_scene = true
+radius = 20.0
+
+[node name="Enemy" type="CharacterBody2D" unique_id=1205140628]
+script = ExtResource("1_enemy")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1417230222]
+modulate = Color(1, 0.35, 0.35, 1)
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("2_icon")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1912659573]
+shape = SubResource("CircleShape2D_body")
+
+[node name="AttackArea" type="Area2D" parent="." unique_id=222138773]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackArea" unique_id=2063746774]
+shape = SubResource("CircleShape2D_attack")
+debug_color = Color(0.95, 0.15, 0.15, 0.3)
+
+[node name="AttackCooldownTimer" type="Timer" parent="." unique_id=1338035980]
+one_shot = true

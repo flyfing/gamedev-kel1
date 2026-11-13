@@ -1,0 +1,257 @@
+class_name Player
+extends CharacterBody2D
+
+signal health_changed(current_hp: int, max_hp: int)
+signal died
+signal attack_performed(target: Node2D, damage: int)
+
+@export_group("Movement")
+@export var speed: float = 150.0
+@export var acceleration: float = 1200.0
+@export var friction: float = 1200.0
+
+@export_group("Combat")
+@export var max_health: int = 100
+var current_health: int = 100
+var is_invulnerable: bool = false
+@export var invulnerability_duration: float = 0.5
+
+@export_group("Attack")
+## Damage yang diberikan ke musuh per pukulan
+@export var attack_damage: int = 15
+## Waktu cooldown setelah memukul (detik)
+@export var attack_cooldown: float = 1.5
+## Jarak radius jangkauan serangan (dalam pixel)
+@export var attack_range: float = 30.0
+
+@onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
+@onready var attack_area: Area2D = get_node_or_null("AttackArea")
+@onready var attack_timer: Timer = get_node_or_null("AttackCooldownTimer")
+
+var last_direction: Vector2 = Vector2.DOWN
+var can_attack: bool = true
+var is_attacking_anim: bool = false
+var slash_draw: bool = false
+var slash_dir: Vector2 = Vector2.RIGHT
+
+func _ready() -> void:
+	current_health = max_health
+	add_to_group("player")
+	_setup_inputs()
+	_setup_attack_system()
+	if animated_sprite:
+		animated_sprite.play("idle_front")
+
+func _setup_attack_system() -> void:
+	if not attack_timer:
+		attack_timer = Timer.new()
+		attack_timer.name = "AttackCooldownTimer"
+		attack_timer.one_shot = true
+		add_child(attack_timer)
+	
+	attack_timer.wait_time = attack_cooldown
+	if not attack_timer.timeout.is_connected(_on_attack_cooldown_timeout):
+		attack_timer.timeout.connect(_on_attack_cooldown_timeout)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("attack"):
+		attack()
+
+func attack() -> void:
+	# Jika sedang cooldown atau sudah mati, tidak bisa menyerang
+	if not can_attack or current_health <= 0:
+		return
+	
+	can_attack = false
+	print("[Player] Menyerang! (Cooldown %.1fs)" % attack_cooldown)
+	
+	# Menghadap ke arah kursor mouse (atau arah hadap terakhir jika tidak ada mouse)
+	var to_mouse = last_direction
+	if is_inside_tree() and get_viewport():
+		var mouse_pos = get_global_mouse_position()
+		var dir = (mouse_pos - global_position).normalized()
+		if dir != Vector2.ZERO:
+			to_mouse = dir
+	
+	last_direction = to_mouse
+	update_animation(Vector2.ZERO)
+	slash_dir = to_mouse
+	
+	# Efek visual animasi serangan
+	_play_attack_visual(to_mouse)
+	
+	# Cari musuh di sekitar dalam jangkauan attack_range / attack_area
+	var hit_targets: Array[Node2D] = []
+	
+	# 1. Dari AttackArea (jika ada)
+	if attack_area:
+		for body in attack_area.get_overlapping_bodies():
+			if body != self and _is_enemy(body) and not hit_targets.has(body):
+				hit_targets.append(body)
+	
+	# 2. Pemeriksaan jarak ke semua node di grup "enemy"
+	if is_inside_tree() and get_tree():
+		var enemies = get_tree().get_nodes_in_group("enemy")
+		for enemy_node in enemies:
+			if is_instance_valid(enemy_node) and enemy_node is Node2D and enemy_node != self:
+				if global_position.distance_to(enemy_node.global_position) <= attack_range:
+					if not hit_targets.has(enemy_node):
+						hit_targets.append(enemy_node)
+	elif get_parent():
+		# Fallback jika di luar tree penuh (misal unit test)
+		for child in get_parent().get_children():
+			if is_instance_valid(child) and child is Node2D and child != self and _is_enemy(child):
+				if global_position.distance_to(child.global_position) <= attack_range:
+					if not hit_targets.has(child):
+						hit_targets.append(child)
+	
+	# Berikan damage ke target yang terkena
+	var hit_count = 0
+	for target in hit_targets:
+		if is_instance_valid(target) and target.has_method("take_damage"):
+			target.take_damage(attack_damage)
+			attack_performed.emit(target, attack_damage)
+			hit_count += 1
+	
+	if hit_count > 0:
+		print("[Player] Berhasil mengenai %d musuh! (-%d HP)" % [hit_count, attack_damage])
+	
+	# Jalankan cooldown timer
+	if attack_timer and attack_timer.is_inside_tree():
+		attack_timer.start(attack_cooldown)
+
+func _on_attack_cooldown_timeout() -> void:
+	can_attack = true
+	print("[Player] Cooldown selesai, siap memukul kembali.")
+
+func _play_attack_visual(direction: Vector2) -> void:
+	if not is_inside_tree():
+		return
+	
+	# Animasi lunge kecil ke arah pukulan
+	if animated_sprite:
+		var tween = create_tween()
+		var orig_pos = Vector2.ZERO
+		var lunge_offset = direction * 8.0
+		tween.tween_property(animated_sprite, "position", lunge_offset, 0.08)
+		tween.tween_property(animated_sprite, "position", orig_pos, 0.12)
+	
+	# Efek tebasan grafis singkat
+	slash_draw = true
+	queue_redraw()
+	get_tree().create_timer(0.12).timeout.connect(func():
+		slash_draw = false
+		queue_redraw()
+	)
+
+func _draw() -> void:
+	# Efek tebasan putih transparan saat memukul
+	if slash_draw:
+		var angle = slash_dir.angle()
+		draw_arc(Vector2.ZERO, attack_range * 0.8, angle - PI / 3.5, angle + PI / 3.5, 16, Color(1, 1, 1, 0.85), 3.0)
+
+func _is_enemy(body: Node2D) -> bool:
+	return body.is_in_group("enemy") or (body.get_script() and "enemy" in body.get_script().resource_path.to_lower())
+
+func take_damage(amount: int) -> void:
+	if current_health <= 0 or is_invulnerable:
+		return
+	
+	current_health = max(0, current_health - amount)
+	health_changed.emit(current_health, max_health)
+	print("[Player] Terkena serangan! Damage: %d | Sisa HP: %d/%d" % [amount, current_health, max_health])
+	
+	# Efek visual flash merah ketika terkena serangan
+	if animated_sprite and is_inside_tree():
+		var tween = create_tween()
+		tween.tween_property(animated_sprite, "modulate", Color(1, 0.2, 0.2), 0.1)
+		tween.tween_property(animated_sprite, "modulate", Color(1, 1, 1), 0.1)
+	
+	if current_health <= 0:
+		die()
+	elif is_inside_tree():
+		is_invulnerable = true
+		await get_tree().create_timer(invulnerability_duration).timeout
+		is_invulnerable = false
+
+func die() -> void:
+	print("[Player] Player mati!")
+	velocity = Vector2.ZERO
+	died.emit()
+
+func _physics_process(delta: float) -> void:
+	var direction := get_input_direction()
+	
+	if direction != Vector2.ZERO:
+		velocity = velocity.move_toward(direction * speed, acceleration * delta)
+		last_direction = direction
+	else:
+		velocity = velocity.move_toward(Vector2.ZERO, friction * delta)
+	
+	move_and_slide()
+	update_animation(direction)
+
+func get_input_direction() -> Vector2:
+	var dir := Vector2.ZERO
+	
+	# Prioritaskan custom actions (move_left, move_right, move_up, move_down)
+	dir.x = Input.get_axis("move_left", "move_right")
+	dir.y = Input.get_axis("move_up", "move_down")
+	
+	# Fallback ke ui_* jika move_* tidak memberikan input
+	if dir == Vector2.ZERO:
+		dir.x = Input.get_axis("ui_left", "ui_right")
+		dir.y = Input.get_axis("ui_up", "ui_down")
+	
+	# Normalisasi vektor pergerakan diagonal agar kecepatan tetap konsisten
+	return dir.normalized()
+
+func update_animation(direction: Vector2) -> void:
+	if direction != Vector2.ZERO:
+		# Animasi saat bergerak
+		if abs(direction.x) >= abs(direction.y):
+			animated_sprite.play("side")
+			animated_sprite.flip_h = direction.x < 0
+		else:
+			if direction.y > 0:
+				animated_sprite.play("forward")
+			else:
+				animated_sprite.play("backward")
+			animated_sprite.flip_h = false
+	else:
+		# Animasi saat diam (idle) sesuai arah hadap terakhir
+		if abs(last_direction.x) >= abs(last_direction.y):
+			animated_sprite.play("idle_side")
+			animated_sprite.flip_h = last_direction.x < 0
+		else:
+			if last_direction.y > 0:
+				animated_sprite.play("idle_front")
+			else:
+				animated_sprite.play("idle_backward")
+			animated_sprite.flip_h = false
+
+func _setup_inputs() -> void:
+	# Daftarkan aksi move_* secara otomatis jika belum ada di InputMap
+	var bindings = {
+		"move_left": [KEY_A, KEY_LEFT],
+		"move_right": [KEY_D, KEY_RIGHT],
+		"move_up": [KEY_W, KEY_UP],
+		"move_down": [KEY_S, KEY_DOWN]
+	}
+	
+	for action in bindings:
+		if not InputMap.has_action(action):
+			InputMap.add_action(action)
+		for key in bindings[action]:
+			var ev := InputEventKey.new()
+			ev.physical_keycode = key
+			if not InputMap.action_has_event(action, ev):
+				InputMap.action_add_event(action, ev)
+
+	# Daftarkan aksi attack (Left Mouse Button) jika belum ada di InputMap
+	if not InputMap.has_action("attack"):
+		InputMap.add_action("attack")
+	var mouse_ev := InputEventMouseButton.new()
+	mouse_ev.button_index = MOUSE_BUTTON_LEFT
+	if not InputMap.action_has_event("attack", mouse_ev):
+		InputMap.action_add_event("attack", mouse_ev)
