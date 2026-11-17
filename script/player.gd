@@ -2,6 +2,8 @@ class_name Player
 extends CharacterBody2D
 
 signal health_changed(current_hp: int, max_hp: int)
+signal healed(amount: int, current_hp: int, max_hp: int)
+signal auto_healer_status_changed(is_active: bool)
 signal died
 signal attack_performed(target: Node2D, damage: int)
 
@@ -15,6 +17,17 @@ signal attack_performed(target: Node2D, damage: int)
 var current_health: int = 100
 var is_invulnerable: bool = false
 @export var invulnerability_duration: float = 0.5
+
+@export_group("Auto Healer")
+## Mengaktifkan fitur autohealer saat darah kurang dari kapasitas full
+@export var auto_heal_enabled: bool = true
+## Interval waktu pemulihan darah (detik)
+@export var auto_heal_interval: float = 5.0
+## Jumlah darah yang ditambahkan setiap 5 detik
+@export var auto_heal_amount: int = 2
+
+var auto_heal_timer: Timer
+var is_auto_healing: bool = false
 
 @export_group("Attack")
 ## Damage yang diberikan ke musuh per pukulan
@@ -39,6 +52,7 @@ func _ready() -> void:
 	add_to_group("player")
 	_setup_inputs()
 	_setup_attack_system()
+	_setup_auto_healer()
 	if animated_sprite:
 		animated_sprite.play("idle_front")
 
@@ -153,6 +167,66 @@ func _draw() -> void:
 func _is_enemy(body: Node2D) -> bool:
 	return body.is_in_group("enemy") or (body.get_script() and "enemy" in body.get_script().resource_path.to_lower())
 
+func _setup_auto_healer() -> void:
+	if not auto_heal_timer:
+		auto_heal_timer = get_node_or_null("AutoHealTimer")
+	if not auto_heal_timer:
+		auto_heal_timer = Timer.new()
+		auto_heal_timer.name = "AutoHealTimer"
+		auto_heal_timer.one_shot = false
+		add_child(auto_heal_timer)
+	
+	auto_heal_timer.wait_time = auto_heal_interval
+	if not auto_heal_timer.timeout.is_connected(_on_auto_heal_timeout):
+		auto_heal_timer.timeout.connect(_on_auto_heal_timeout)
+	
+	_update_auto_healer_state()
+
+func _update_auto_healer_state() -> void:
+	if not auto_heal_enabled or current_health <= 0 or current_health >= max_health:
+		if is_auto_healing:
+			is_auto_healing = false
+			if auto_heal_timer and not auto_heal_timer.is_stopped():
+				auto_heal_timer.stop()
+			auto_healer_status_changed.emit(false)
+			if current_health >= max_health:
+				print("[Player] Darah penuh (%d/%d)! Autohealer padam (standby)." % [current_health, max_health])
+		return
+
+	# Jika darah kurang dari kapasitas full dan player masih hidup
+	if not is_auto_healing:
+		is_auto_healing = true
+		auto_healer_status_changed.emit(true)
+		print("[Player] Darah kurang dari full (%d/%d)! Autohealer menyala (+%d HP setiap %.1fs)" % [current_health, max_health, auto_heal_amount, auto_heal_interval])
+	
+	if auto_heal_timer and auto_heal_timer.is_stopped():
+		auto_heal_timer.start(auto_heal_interval)
+
+func _on_auto_heal_timeout() -> void:
+	if current_health <= 0:
+		_update_auto_healer_state()
+		return
+	
+	if current_health < max_health:
+		heal(auto_heal_amount)
+	
+	_update_auto_healer_state()
+
+func heal(amount: int) -> void:
+	if current_health <= 0 or current_health >= max_health or amount <= 0:
+		return
+	
+	var old_hp = current_health
+	current_health = min(max_health, current_health + amount)
+	var gained = current_health - old_hp
+	
+	if gained > 0:
+		health_changed.emit(current_health, max_health)
+		healed.emit(gained, current_health, max_health)
+		print("[Player] Autohealer menyembuhkan +%d darah! (HP saat ini: %d/%d)" % [gained, current_health, max_health])
+	
+	_update_auto_healer_state()
+
 func take_damage(amount: int) -> void:
 	if current_health <= 0 or is_invulnerable:
 		return
@@ -169,14 +243,17 @@ func take_damage(amount: int) -> void:
 	
 	if current_health <= 0:
 		die()
-	elif is_inside_tree():
-		is_invulnerable = true
-		await get_tree().create_timer(invulnerability_duration).timeout
-		is_invulnerable = false
+	else:
+		_update_auto_healer_state()
+		if is_inside_tree():
+			is_invulnerable = true
+			await get_tree().create_timer(invulnerability_duration).timeout
+			is_invulnerable = false
 
 func die() -> void:
 	print("[Player] Player mati!")
 	velocity = Vector2.ZERO
+	_update_auto_healer_state()
 	died.emit()
 
 func _physics_process(delta: float) -> void:
