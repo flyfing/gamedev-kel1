@@ -29,6 +29,10 @@ var is_invulnerable: bool = false
 var auto_heal_timer: Timer
 var is_auto_healing: bool = false
 
+var is_burned: bool = false
+var _burn_tween: Tween = null
+var _flash_tween: Tween = null
+
 @export_group("Attack")
 ## Damage yang diberikan ke musuh per pukulan
 @export var attack_damage: int = 15
@@ -227,6 +231,25 @@ func heal(amount: int) -> void:
 	
 	_update_auto_healer_state()
 
+func apply_burn_effect(duration: float = 2.0) -> void:
+	if not animated_sprite or not is_inside_tree() or current_health <= 0:
+		return
+	
+	is_burned = true
+	if _flash_tween and _flash_tween.is_valid():
+		_flash_tween.kill()
+	if _burn_tween and _burn_tween.is_valid():
+		_burn_tween.kill()
+	
+	# Berubah menjadi merah
+	animated_sprite.modulate = Color(1.8, 0.3, 0.3, 1.0)
+	print("[Player] Avatar terbakar menjadi merah selama %.1f detik!" % duration)
+	
+	_burn_tween = create_tween()
+	_burn_tween.tween_interval(duration)
+	_burn_tween.tween_property(animated_sprite, "modulate", Color(1, 1, 1, 1), 0.2)
+	_burn_tween.tween_callback(func(): is_burned = false)
+
 func take_damage(amount: int) -> void:
 	if current_health <= 0 or is_invulnerable:
 		return
@@ -235,11 +258,13 @@ func take_damage(amount: int) -> void:
 	health_changed.emit(current_health, max_health)
 	print("[Player] Terkena serangan! Damage: %d | Sisa HP: %d/%d" % [amount, current_health, max_health])
 	
-	# Efek visual flash merah ketika terkena serangan
-	if animated_sprite and is_inside_tree():
-		var tween = create_tween()
-		tween.tween_property(animated_sprite, "modulate", Color(1, 0.2, 0.2), 0.1)
-		tween.tween_property(animated_sprite, "modulate", Color(1, 1, 1), 0.1)
+	# Efek visual flash merah ketika terkena serangan (hanya jika tidak sedang berstatus terbakar merah)
+	if animated_sprite and is_inside_tree() and not is_burned:
+		if _flash_tween and _flash_tween.is_valid():
+			_flash_tween.kill()
+		_flash_tween = create_tween()
+		_flash_tween.tween_property(animated_sprite, "modulate", Color(1, 0.2, 0.2), 0.1)
+		_flash_tween.tween_property(animated_sprite, "modulate", Color(1, 1, 1), 0.1)
 	
 	if current_health <= 0:
 		die()
@@ -253,6 +278,9 @@ func take_damage(amount: int) -> void:
 func die() -> void:
 	print("[Player] Player mati!")
 	velocity = Vector2.ZERO
+	if _burn_tween and _burn_tween.is_valid():
+		_burn_tween.kill()
+	is_burned = false
 	_update_auto_healer_state()
 	died.emit()
 

@@ -1,0 +1,62 @@
+[gd_scene format=3 uid="uid://c5vxqerf18nm1"]
+
+[ext_resource type="Script" path="res://script/tree_fire.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://ds2eyrshymbn5" path="res://assets/images/map/tree/PohonTerbakar.png" id="2_texture"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_frame0"]
+atlas = ExtResource("2_texture")
+region = Rect2(0, 0, 340, 514)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_frame1"]
+atlas = ExtResource("2_texture")
+region = Rect2(340, 0, 340, 514)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_burn"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_frame0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_frame1")
+}],
+"loop": true,
+"name": &"burn",
+"speed": 3.0
+}]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_roots"]
+radius = 16.0
+height = 76.0
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_burn"]
+radius = 26.0
+height = 94.0
+
+[node name="treeFire" type="StaticBody2D"]
+y_sort_enabled = true
+script = ExtResource("1_script")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+position = Vector2(0, -182)
+sprite_frames = SubResource("SpriteFrames_burn")
+animation = &"burn"
+autoplay = "burn"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -15)
+rotation = 1.5708
+shape = SubResource("CapsuleShape2D_roots")
+
+[node name="BurnArea" type="Area2D" parent="."]
+position = Vector2(0, -15)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BurnArea"]
+rotation = 1.5708
+shape = SubResource("CapsuleShape2D_burn")
+debug_color = Color(0.9, 0.2, 0.1, 0.3)
+
+[node name="BurnCooldownTimer" type="Timer" parent="."]
+wait_time = 2.0
+one_shot = true
