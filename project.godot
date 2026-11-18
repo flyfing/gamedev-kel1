@@ -11,13 +11,14 @@ config_version=5
 [application]
 
 config/name="GameDev2"
-run/main_scene="uid://cxc6575oo0opw"
+run/main_scene="uid://dhs7k8m2n4qax"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
 [autoload]
 
 SceneManager="*res://script/scene_manager.gd"
+GameSettings="*res://script/game_settings.gd"
 
 [display]
 

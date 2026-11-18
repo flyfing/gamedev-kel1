@@ -54,11 +54,24 @@ var slash_dir: Vector2 = Vector2.RIGHT
 func _ready() -> void:
 	current_health = max_health
 	add_to_group("player")
+	_apply_game_settings()
 	_setup_inputs()
 	_setup_attack_system()
 	_setup_auto_healer()
 	if animated_sprite:
 		animated_sprite.play("idle_front")
+
+func _apply_game_settings() -> void:
+	var gs := get_node_or_null("/root/GameSettings")
+	if not gs:
+		return
+	auto_heal_enabled = bool(gs.auto_heal_enabled)
+	var cam := get_node_or_null("Camera2D") as Camera2D
+	if cam:
+		cam.zoom = Vector2(float(gs.camera_zoom), float(gs.camera_zoom))
+	_update_auto_healer_state()
+	if gs.has_signal("settings_changed") and not gs.settings_changed.is_connected(_apply_game_settings):
+		gs.settings_changed.connect(_apply_game_settings)
 
 func _setup_attack_system() -> void:
 	if not attack_timer:

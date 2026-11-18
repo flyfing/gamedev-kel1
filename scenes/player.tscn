@@ -137,17 +137,17 @@ texture_filter = 1
 sprite_frames = SubResource("SpriteFrames_wp5od")
 animation = &"idle_front"
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1312546136]
 position = Vector2(0, 2)
 shape = SubResource("CapsuleShape2D_player")
 
-[node name="AttackArea" type="Area2D" parent="."]
+[node name="AttackArea" type="Area2D" parent="." unique_id=719192453]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackArea"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackArea" unique_id=1559756449]
 shape = SubResource("CircleShape2D_attack")
 debug_color = Color(0.1, 0.7, 0.9, 0.25)
 
-[node name="AttackCooldownTimer" type="Timer" parent="."]
+[node name="AttackCooldownTimer" type="Timer" parent="." unique_id=374319449]
 one_shot = true
 
-[node name="HealthBarUI" parent="." instance=ExtResource("3_hbar")]
+[node name="HealthBarUI" parent="." unique_id=2025317024 instance=ExtResource("3_hbar")]

@@ -36,10 +36,22 @@ func _ready() -> void:
 		heal_popup.modulate.a = 0.0
 	if auto_heal_indicator:
 		auto_heal_indicator.visible = false
-	if hp_label:
-		hp_label.visible = show_hp_text
+	_apply_game_settings()
 	
 	_find_and_connect_player()
+
+func _apply_game_settings() -> void:
+	var gs := get_node_or_null("/root/GameSettings")
+	if gs:
+		show_hp_text = bool(gs.show_hp_text)
+		if gs.has_signal("settings_changed") and not gs.settings_changed.is_connected(_apply_game_settings):
+			gs.settings_changed.connect(_apply_game_settings)
+	if hp_label:
+		hp_label.visible = show_hp_text
+		if show_hp_text and is_instance_valid(_target_player):
+			var max_hp = _target_player.get("max_health") if "max_health" in _target_player else 100
+			var cur_hp = _target_player.get("current_health") if "current_health" in _target_player else max_hp
+			_update_hp_text(cur_hp, max_hp)
 
 func _find_and_connect_player() -> void:
 	if is_instance_valid(player_node):
