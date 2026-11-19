@@ -9,7 +9,7 @@
 [ext_resource type="Texture2D" uid="uid://bcgtdxd5joey4" path="res://assets/images/map/Pine_Tree_evolution.png" id="6_rl8ph"]
 [ext_resource type="Texture2D" uid="uid://dsh0xapllwkhi" path="res://assets/images/map/rock/Rocks_Minerals.png" id="7_t20v4"]
 [ext_resource type="PackedScene" uid="uid://cxhvcxb6vcdn" path="res://scenes/transition.tscn" id="8_ug03p"]
-[ext_resource type="PackedScene" uid="uid://b8d3k5f2u4y6v" path="res://scenes/enemy.tscn" id="10_314p5"]
+[ext_resource type="PackedScene" uid="uid://cm4m8n8q1pxw2" path="res://scenes/orc_enemy.tscn" id="10_314p5"]
 [ext_resource type="PackedScene" uid="uid://c5vxqerf18nm1" path="res://scenes/treeFire.tscn" id="11_mtxcv"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_vecsp"]
@@ -419,7 +419,7 @@ target_spawn_point = "MasukB"
 [node name="MasukA" type="Marker2D" parent="." unique_id=1940792651]
 position = Vector2(75, 1371)
 
-[node name="Enemy" parent="." unique_id=1205140628 instance=ExtResource("10_314p5")]
+[node name="OrcEnemy" parent="." unique_id=1205140628 instance=ExtResource("10_314p5")]
 position = Vector2(370, 1332)
 
 [node name="treeFire" parent="." unique_id=474950544 instance=ExtResource("11_mtxcv")]
