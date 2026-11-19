@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://cm4m8n8q1pxw2"]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://script/orc_enemy.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://dhhmf12nnkqdb" path="res://assets/images/enemy/orc1_idle_full.png" id="2_idle"]
@@ -1416,14 +1416,15 @@ height = 18.0
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_attack"]
 resource_local_to_scene = true
-radius = 28.0
+radius = 32.0
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_detection"]
 resource_local_to_scene = true
-radius = 130.0
+radius = 150.0
 
 [node name="OrcEnemy" type="CharacterBody2D"]
 y_sort_enabled = true
+motion_mode = 1
 script = ExtResource("1_script")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
@@ -1448,5 +1449,5 @@ shape = SubResource("CircleShape2D_detection")
 debug_color = Color(0.15, 0.55, 0.95, 0.15)
 
 [node name="AttackCooldownTimer" type="Timer" parent="."]
-wait_time = 2.0
+wait_time = 1.2
 one_shot = true

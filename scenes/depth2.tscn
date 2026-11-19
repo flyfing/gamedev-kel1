@@ -9,7 +9,7 @@
 [ext_resource type="Texture2D" uid="uid://bcgtdxd5joey4" path="res://assets/images/map/Pine_Tree_evolution.png" id="6_rl8ph"]
 [ext_resource type="Texture2D" uid="uid://dsh0xapllwkhi" path="res://assets/images/map/rock/Rocks_Minerals.png" id="7_t20v4"]
 [ext_resource type="PackedScene" uid="uid://cxhvcxb6vcdn" path="res://scenes/transition.tscn" id="8_ug03p"]
-[ext_resource type="PackedScene" uid="uid://cm4m8n8q1pxw2" path="res://scenes/orc_enemy.tscn" id="10_314p5"]
+[ext_resource type="PackedScene" path="res://scenes/orc_enemy.tscn" id="10_314p5"]
 [ext_resource type="PackedScene" uid="uid://c5vxqerf18nm1" path="res://scenes/treeFire.tscn" id="11_mtxcv"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_vecsp"]
