@@ -39,17 +39,24 @@ var _flash_tween: Tween = null
 ## Waktu cooldown setelah memukul (detik)
 @export var attack_cooldown: float = 1.5
 ## Jarak radius jangkauan serangan (dalam pixel)
-@export var attack_range: float = 30.0
+@export var attack_range: float = 32.0
+## Sudut lebar busur jangkauan serangan di depan player (derajat, 90 derajat = +/- 45 derajat)
+@export var attack_arc_angle: float = 90.0
+## Durasi aktif hitbox saat senjata diayunkan (detik)
+@export var attack_active_duration: float = 0.12
 
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var attack_area: Area2D = get_node_or_null("AttackArea")
+@onready var attack_collision: CollisionShape2D = get_node_or_null("AttackArea/CollisionShape2D")
 @onready var attack_timer: Timer = get_node_or_null("AttackCooldownTimer")
 
 var last_direction: Vector2 = Vector2.DOWN
 var can_attack: bool = true
 var is_attacking_anim: bool = false
+var is_hitbox_active: bool = false
 var slash_draw: bool = false
-var slash_dir: Vector2 = Vector2.RIGHT
+var slash_dir: Vector2 = Vector2.DOWN
+var _damaged_targets_current_swing: Array[Node2D] = []
 
 func _ready() -> void:
 	current_health = max_health
@@ -83,10 +90,75 @@ func _setup_attack_system() -> void:
 	attack_timer.wait_time = attack_cooldown
 	if not attack_timer.timeout.is_connected(_on_attack_cooldown_timeout):
 		attack_timer.timeout.connect(_on_attack_cooldown_timeout)
+	
+	if not attack_area:
+		attack_area = get_node_or_null("AttackArea")
+	if attack_area:
+		if not attack_area.body_entered.is_connected(_on_attack_area_body_entered):
+			attack_area.body_entered.connect(_on_attack_area_body_entered)
+	
+	_update_attack_hitbox(get_facing_direction())
+	_set_hitbox_active(false)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("attack"):
 		attack()
+
+func get_facing_direction() -> Vector2:
+	if abs(last_direction.x) >= abs(last_direction.y):
+		return Vector2.LEFT if last_direction.x < 0.0 else Vector2.RIGHT
+	else:
+		return Vector2.UP if last_direction.y < 0.0 else Vector2.DOWN
+
+func set_facing_direction(dir: Vector2) -> void:
+	if dir == Vector2.ZERO:
+		return
+	last_direction = dir
+	_update_attack_hitbox(get_facing_direction())
+	update_animation(Vector2.ZERO)
+
+func _update_attack_hitbox(facing: Vector2) -> void:
+	if not attack_area:
+		attack_area = get_node_or_null("AttackArea")
+	if not attack_collision and attack_area:
+		attack_collision = attack_area.get_node_or_null("CollisionShape2D")
+	
+	if attack_area:
+		attack_area.position = facing * (attack_range * 0.5)
+	if attack_collision and attack_collision.shape is CircleShape2D:
+		(attack_collision.shape as CircleShape2D).radius = attack_range * 0.5
+
+func _set_hitbox_active(active: bool) -> void:
+	is_hitbox_active = active
+	if not attack_collision and attack_area:
+		attack_collision = attack_area.get_node_or_null("CollisionShape2D")
+	if attack_collision:
+		attack_collision.set_deferred("disabled", not active)
+
+func is_target_in_attack_sector(target: Node2D, attack_dir: Vector2) -> bool:
+	if not is_instance_valid(target) or target == self:
+		return false
+	
+	var to_target = target.global_position - global_position
+	var dist = to_target.length()
+	
+	# Verifikasi jarak jangkauan
+	var max_reach = attack_range
+	if dist > max_reach:
+		if attack_area and attack_area.overlaps_body(target) and dist <= attack_range + 8.0:
+			pass
+		else:
+			return false
+	
+	if dist < 0.001:
+		return true
+	
+	# Verifikasi sudut terhadap arah hadap serangan (facing)
+	var dir_to_target = to_target.normalized()
+	var dot = attack_dir.dot(dir_to_target)
+	var min_dot = cos(deg_to_rad(attack_arc_angle * 0.5))
+	
+	return dot >= min_dot
 
 func attack() -> void:
 	# Jika sedang cooldown atau sudah mati, tidak bisa menyerang
@@ -94,62 +166,84 @@ func attack() -> void:
 		return
 	
 	can_attack = false
-	print("[Player] Menyerang! (Cooldown %.1fs)" % attack_cooldown)
+	var facing = get_facing_direction()
+	last_direction = facing
+	slash_dir = facing
 	
-	# Menghadap ke arah kursor mouse (atau arah hadap terakhir jika tidak ada mouse)
-	var to_mouse = last_direction
-	if is_inside_tree() and get_viewport():
-		var mouse_pos = get_global_mouse_position()
-		var dir = (mouse_pos - global_position).normalized()
-		if dir != Vector2.ZERO:
-			to_mouse = dir
+	print("[Player] Menyerang ke arah %s! (Cooldown %.1fs)" % [facing, attack_cooldown])
 	
-	last_direction = to_mouse
-	update_animation(Vector2.ZERO)
-	slash_dir = to_mouse
+	_update_attack_hitbox(facing)
+	_set_hitbox_active(true)
+	_damaged_targets_current_swing.clear()
 	
 	# Efek visual animasi serangan
-	_play_attack_visual(to_mouse)
+	_play_attack_visual(facing)
 	
-	# Cari musuh di sekitar dalam jangkauan attack_range / attack_area
-	var hit_targets: Array[Node2D] = []
+	# Deteksi dan berikan damage ke target di depan arah serangan
+	_check_and_damage_targets(facing)
 	
-	# 1. Dari AttackArea (jika ada)
-	if attack_area:
-		for body in attack_area.get_overlapping_bodies():
-			if body != self and _is_enemy(body) and not hit_targets.has(body):
-				hit_targets.append(body)
-	
-	# 2. Pemeriksaan jarak ke semua node di grup "enemy"
-	if is_inside_tree() and get_tree():
-		var enemies = get_tree().get_nodes_in_group("enemy")
-		for enemy_node in enemies:
-			if is_instance_valid(enemy_node) and enemy_node is Node2D and enemy_node != self:
-				if global_position.distance_to(enemy_node.global_position) <= attack_range:
-					if not hit_targets.has(enemy_node):
-						hit_targets.append(enemy_node)
-	elif get_parent():
-		# Fallback jika di luar tree penuh (misal unit test)
-		for child in get_parent().get_children():
-			if is_instance_valid(child) and child is Node2D and child != self and _is_enemy(child):
-				if global_position.distance_to(child.global_position) <= attack_range:
-					if not hit_targets.has(child):
-						hit_targets.append(child)
-	
-	# Berikan damage ke target yang terkena
-	var hit_count = 0
-	for target in hit_targets:
-		if is_instance_valid(target) and target.has_method("take_damage"):
-			target.take_damage(attack_damage)
-			attack_performed.emit(target, attack_damage)
-			hit_count += 1
-	
-	if hit_count > 0:
-		print("[Player] Berhasil mengenai %d musuh! (-%d HP)" % [hit_count, attack_damage])
+	# Matikan hitbox setelah durasi ayunan tebasan selesai
+	if is_inside_tree():
+		get_tree().create_timer(attack_active_duration).timeout.connect(func():
+			_set_hitbox_active(false)
+			_damaged_targets_current_swing.clear()
+		)
+	else:
+		_set_hitbox_active(false)
+		_damaged_targets_current_swing.clear()
 	
 	# Jalankan cooldown timer
 	if attack_timer and attack_timer.is_inside_tree():
 		attack_timer.start(attack_cooldown)
+
+func _check_and_damage_targets(facing: Vector2) -> void:
+	var candidates: Array[Node2D] = []
+	
+	# 1. Dari AttackArea (Area2D directional di depan player)
+	if attack_area:
+		for body in attack_area.get_overlapping_bodies():
+			if body != self and _is_enemy(body) and not candidates.has(body):
+				candidates.append(body)
+	
+	# 2. Pemeriksaan node di grup "enemy" di sekitar player
+	if is_inside_tree() and get_tree():
+		var enemies = get_tree().get_nodes_in_group("enemy")
+		for enemy_node in enemies:
+			if is_instance_valid(enemy_node) and enemy_node is Node2D and enemy_node != self:
+				if not candidates.has(enemy_node):
+					candidates.append(enemy_node)
+	elif get_parent():
+		for child in get_parent().get_children():
+			if is_instance_valid(child) and child is Node2D and child != self and _is_enemy(child):
+				if not candidates.has(child):
+					candidates.append(child)
+	
+	# Saring kandidat menggunakan sektor arah hadap dan cegah double damage
+	var hit_count = 0
+	for target in candidates:
+		if is_instance_valid(target) and not _damaged_targets_current_swing.has(target):
+			if is_target_in_attack_sector(target, facing):
+				_damaged_targets_current_swing.append(target)
+				if target.has_method("take_damage"):
+					target.take_damage(attack_damage)
+				attack_performed.emit(target, attack_damage)
+				hit_count += 1
+	
+	if hit_count > 0:
+		print("[Player] Berhasil mengenai %d musuh di depan arah serangan! (-%d HP)" % [hit_count, attack_damage])
+
+func _on_attack_area_body_entered(body: Node2D) -> void:
+	if not is_hitbox_active or body == self or not _is_enemy(body):
+		return
+	if _damaged_targets_current_swing.has(body):
+		return
+	var facing = get_facing_direction()
+	if is_target_in_attack_sector(body, facing):
+		_damaged_targets_current_swing.append(body)
+		if body.has_method("take_damage"):
+			body.take_damage(attack_damage)
+		attack_performed.emit(body, attack_damage)
+		print("[Player] Musuh memasuki jangkauan ayunan serangan! (-%d HP)" % attack_damage)
 
 func _on_attack_cooldown_timeout() -> void:
 	can_attack = true
@@ -170,7 +264,7 @@ func _play_attack_visual(direction: Vector2) -> void:
 	# Efek tebasan grafis singkat
 	slash_draw = true
 	queue_redraw()
-	get_tree().create_timer(0.12).timeout.connect(func():
+	get_tree().create_timer(attack_active_duration).timeout.connect(func():
 		slash_draw = false
 		queue_redraw()
 	)
@@ -179,7 +273,8 @@ func _draw() -> void:
 	# Efek tebasan putih transparan saat memukul
 	if slash_draw:
 		var angle = slash_dir.angle()
-		draw_arc(Vector2.ZERO, attack_range * 0.8, angle - PI / 3.5, angle + PI / 3.5, 16, Color(1, 1, 1, 0.85), 3.0)
+		var half_arc = deg_to_rad(attack_arc_angle * 0.5)
+		draw_arc(Vector2.ZERO, attack_range * 0.85, angle - half_arc, angle + half_arc, 16, Color(1, 1, 1, 0.85), 3.0)
 
 func _is_enemy(body: Node2D) -> bool:
 	return body.is_in_group("enemy") or (body.get_script() and "enemy" in body.get_script().resource_path.to_lower())
@@ -308,6 +403,7 @@ func _physics_process(delta: float) -> void:
 	
 	move_and_slide()
 	update_animation(direction)
+	_update_attack_hitbox(get_facing_direction())
 
 func get_input_direction() -> Vector2:
 	var dir := Vector2.ZERO
@@ -325,6 +421,10 @@ func get_input_direction() -> Vector2:
 	return dir.normalized()
 
 func update_animation(direction: Vector2) -> void:
+	if not animated_sprite:
+		animated_sprite = get_node_or_null("AnimatedSprite2D")
+	if not animated_sprite:
+		return
 	if direction != Vector2.ZERO:
 		# Animasi saat bergerak
 		if abs(direction.x) >= abs(direction.y):

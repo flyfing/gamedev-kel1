@@ -127,7 +127,7 @@ height = 14.0
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_attack"]
 resource_local_to_scene = true
-radius = 30.0
+radius = 16.0
 
 [node name="Player" type="CharacterBody2D" unique_id=1292732202]
 script = ExtResource("1_g2els")
@@ -142,9 +142,11 @@ position = Vector2(0, 2)
 shape = SubResource("CapsuleShape2D_player")
 
 [node name="AttackArea" type="Area2D" parent="." unique_id=719192453]
+position = Vector2(0, 16)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AttackArea" unique_id=1559756449]
 shape = SubResource("CircleShape2D_attack")
+disabled = true
 debug_color = Color(0.1, 0.7, 0.9, 0.25)
 
 [node name="AttackCooldownTimer" type="Timer" parent="." unique_id=374319449]
