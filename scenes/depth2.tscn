@@ -374,6 +374,9 @@ sources/4 = SubResource("TileSetAtlasSource_oh3xu")
 sources/6 = SubResource("TileSetAtlasSource_ug03p")
 sources/8 = SubResource("TileSetAtlasSource_314p5")
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_mtxcv"]
+size = Vector2(32, 478)
+
 [node name="Depth2" type="Node2D" unique_id=1842508064]
 
 [node name="Dirt" type="TileMapLayer" parent="." unique_id=1410134121]
@@ -415,6 +418,9 @@ tile_set = SubResource("TileSet_jek8r")
 position = Vector2(30, 1370)
 target_scene = "uid://dlr7xcvaphe5t"
 target_spawn_point = "MasukB"
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="Transition" unique_id=1026908290]
+shape = SubResource("RectangleShape2D_mtxcv")
 
 [node name="MasukA" type="Marker2D" parent="." unique_id=1940792651]
 position = Vector2(75, 1371)
