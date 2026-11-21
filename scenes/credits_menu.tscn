@@ -1,0 +1,277 @@
+[gd_scene format=3 uid="uid://ddvdplj3cp832"]
+
+[ext_resource type="Script" uid="uid://bbtwry18rptnb" path="res://script/credits_menu.gd" id="1_cred"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.352941, 0.196078, 0.0980392, 1)
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 11
+border_color = Color(0.117647, 0.0666667, 0.0352941, 1)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
+shadow_color = Color(0, 0, 0, 0.45)
+shadow_size = 16
+shadow_offset = Vector2(0, 8)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_inner_trim"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.560784, 0.34902, 0.196078, 0.45)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rivet"]
+bg_color = Color(0.87451, 0.815686, 0.686275, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.117647, 0.0666667, 0.0352941, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_inner_card"]
+content_margin_left = 20.0
+content_margin_top = 16.0
+content_margin_right = 14.0
+content_margin_bottom = 16.0
+bg_color = Color(0.239216, 0.129412, 0.0627451, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.117647, 0.0666667, 0.0352941, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_close_normal"]
+bg_color = Color(0.956863, 0.403922, 0.0862745, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 8
+border_color = Color(0.117647, 0.0666667, 0.0352941, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_close_pressed"]
+bg_color = Color(0.831373, 0.313726, 0.0431373, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 5
+border_color = Color(0.117647, 0.0666667, 0.0352941, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_close_hover"]
+bg_color = Color(1, 0.494118, 0.180392, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 8
+border_color = Color(0.117647, 0.0666667, 0.0352941, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_focus"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_shine"]
+bg_color = Color(1, 1, 1, 0.16)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="CreditsMenu" type="Control" unique_id=41568769]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_cred")
+
+[node name="DimOverlay" type="ColorRect" parent="." unique_id=2114951014]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0588235, 0.0352941, 0.0196078, 0.72)
+
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=466704634]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CreditsPanel" type="PanelContainer" parent="CenterContainer" unique_id=2144030910]
+custom_minimum_size = Vector2(480, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="InnerTrim" type="Panel" parent="CenterContainer/CreditsPanel" unique_id=1368619200]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_inner_trim")
+
+[node name="RivetsOverlay" type="Control" parent="CenterContainer/CreditsPanel" unique_id=725300852]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="RivetTL" type="Panel" parent="CenterContainer/CreditsPanel/RivetsOverlay" unique_id=210012720]
+layout_mode = 1
+offset_left = 12.0
+offset_top = 12.0
+offset_right = 24.0
+offset_bottom = 24.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_rivet")
+
+[node name="RivetTR" type="Panel" parent="CenterContainer/CreditsPanel/RivetsOverlay" unique_id=1453173954]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -24.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = 24.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_rivet")
+
+[node name="RivetBL" type="Panel" parent="CenterContainer/CreditsPanel/RivetsOverlay" unique_id=510014433]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = -24.0
+offset_right = 24.0
+offset_bottom = -12.0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_rivet")
+
+[node name="RivetBR" type="Panel" parent="CenterContainer/CreditsPanel/RivetsOverlay" unique_id=1026511628]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -24.0
+offset_top = -24.0
+offset_right = -12.0
+offset_bottom = -12.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_rivet")
+
+[node name="MarginContainer" type="MarginContainer" parent="CenterContainer/CreditsPanel" unique_id=766063445]
+layout_mode = 2
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 24
+
+[node name="MainVBox" type="VBoxContainer" parent="CenterContainer/CreditsPanel/MarginContainer" unique_id=1441845064]
+layout_mode = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/CreditsPanel/MarginContainer/MainVBox" unique_id=60264960]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.768627, 0.258824, 1)
+theme_override_colors/font_shadow_color = Color(0.117647, 0.0666667, 0.0352941, 0.85)
+theme_override_colors/font_outline_color = Color(0.117647, 0.0666667, 0.0352941, 1)
+theme_override_constants/shadow_offset_y = 3
+theme_override_constants/outline_size = 9
+theme_override_font_sizes/font_size = 36
+text = "CREDITS"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="InnerCard" type="PanelContainer" parent="CenterContainer/CreditsPanel/MarginContainer/MainVBox" unique_id=733313482]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_inner_card")
+
+[node name="ScrollContainer" type="ScrollContainer" parent="CenterContainer/CreditsPanel/MarginContainer/MainVBox/InnerCard" unique_id=1730551757]
+custom_minimum_size = Vector2(400, 240)
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="MarginContainer" type="MarginContainer" parent="CenterContainer/CreditsPanel/MarginContainer/MainVBox/InnerCard/ScrollContainer" unique_id=805386691]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/margin_right = 8
+
+[node name="ContentVBox" type="VBoxContainer" parent="CenterContainer/CreditsPanel/MarginContainer/MainVBox/InnerCard/ScrollContainer/MarginContainer" unique_id=1795779521]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="CloseButton" type="Button" parent="CenterContainer/CreditsPanel/MarginContainer/MainVBox" unique_id=282772556]
+custom_minimum_size = Vector2(190, 48)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/normal = SubResource("StyleBoxFlat_close_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_close_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_close_hover")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
+
+[node name="TopHighlight" type="Panel" parent="CenterContainer/CreditsPanel/MarginContainer/MainVBox/CloseButton" unique_id=335493519]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 5.0
+offset_top = 4.0
+offset_right = -5.0
+offset_bottom = 18.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_btn_shine")
+
+[node name="CloseLabel" type="Label" parent="CenterContainer/CreditsPanel/MarginContainer/MainVBox/CloseButton" unique_id=901452431]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -3.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0.117647, 0.0666667, 0.0352941, 0.85)
+theme_override_colors/font_outline_color = Color(0.117647, 0.0666667, 0.0352941, 1)
+theme_override_constants/shadow_offset_y = 2
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 18
+text = "TUTUP"
+horizontal_alignment = 1
+vertical_alignment = 1

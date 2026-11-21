@@ -3,6 +3,8 @@ extends Control
 
 signal play_pressed
 signal settings_pressed
+signal quit_pressed
+signal credits_pressed
 
 @export_group("Appearance")
 ## Aktifkan animasi melayang halus pada papan judul
@@ -25,6 +27,14 @@ signal settings_pressed
 @onready var settings_label: Label = $CenterContainer/MainVBox/ButtonsVBox/SettingsButton/HBoxContainer/SettingsLabel
 @onready var settings_menu: SettingsMenu = get_node_or_null("SettingsMenu") as SettingsMenu
 
+@onready var quit_button: Button = $CenterContainer/MainVBox/ButtonsVBox/QuitButton
+@onready var quit_icon: TextureRect = $CenterContainer/MainVBox/ButtonsVBox/QuitButton/HBoxContainer/QuitIcon
+@onready var quit_label: Label = $CenterContainer/MainVBox/ButtonsVBox/QuitButton/HBoxContainer/QuitLabel
+
+@onready var credits_button: Button = $CreditsButton
+@onready var credits_label: Label = $CreditsButton/CreditsLabel
+@onready var credits_menu: CreditsMenu = get_node_or_null("CreditsMenu") as CreditsMenu
+
 var _button_tweens: Dictionary = {}
 var _float_time: float = 0.0
 var _sign_base_y: float = 0.0
@@ -38,11 +48,17 @@ func _ready() -> void:
 	
 	_setup_button_hover(play_button, play_icon, false)
 	_setup_button_hover(settings_button, gear_icon, true)
+	_setup_button_hover(quit_button, quit_icon, false)
+	_setup_button_hover(credits_button, null, false)
 	
 	if play_button:
 		play_button.pressed.connect(_on_play_pressed)
 	if settings_button:
 		settings_button.pressed.connect(_on_settings_pressed)
+	if quit_button:
+		quit_button.pressed.connect(_on_quit_pressed)
+	if credits_button:
+		credits_button.pressed.connect(_on_credits_pressed)
 
 func _process(delta: float) -> void:
 	if animate_title_float and sign_board and _sign_base_captured:
@@ -63,7 +79,7 @@ func _setup_fonts() -> void:
 	bold_font.font_weight = 900
 	bold_font.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
 
-	for lbl in [run_from_label, karhutla_label, play_label, settings_label]:
+	for lbl in [run_from_label, karhutla_label, play_label, settings_label, quit_label, credits_label]:
 		if lbl:
 			lbl.add_theme_font_override("font", bold_font)
 
@@ -73,10 +89,10 @@ func _sync_pivots() -> void:
 		if not _sign_base_captured:
 			_sign_base_y = sign_board.position.y
 			_sign_base_captured = true
-	for btn in [play_button, settings_button]:
+	for btn in [play_button, settings_button, quit_button, credits_button]:
 		if btn:
 			btn.pivot_offset = btn.size * 0.5
-	for icon in [play_icon, gear_icon]:
+	for icon in [play_icon, gear_icon, quit_icon]:
 		if icon:
 			icon.pivot_offset = icon.size * 0.5
 
@@ -139,6 +155,10 @@ func _on_play_pressed() -> void:
 		play_button.disabled = true
 	if settings_button:
 		settings_button.disabled = true
+	if quit_button:
+		quit_button.disabled = true
+	if credits_button:
+		credits_button.disabled = true
 	
 	var scene_manager := get_node_or_null("/root/SceneManager")
 	if scene_manager and scene_manager.has_method("change_scene"):
@@ -150,3 +170,13 @@ func _on_settings_pressed() -> void:
 	settings_pressed.emit()
 	if settings_menu:
 		settings_menu.open_menu()
+
+func _on_quit_pressed() -> void:
+	quit_pressed.emit()
+	if is_inside_tree() and get_tree():
+		get_tree().quit()
+
+func _on_credits_pressed() -> void:
+	credits_pressed.emit()
+	if credits_menu:
+		credits_menu.open_menu()
