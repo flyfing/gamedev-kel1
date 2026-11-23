@@ -32,6 +32,9 @@ var is_auto_healing: bool = false
 var is_burned: bool = false
 var _burn_tween: Tween = null
 var _flash_tween: Tween = null
+var _base_speed: float = -1.0
+var is_speed_boosted: bool = false
+var _speed_boost_tween: Tween = null
 
 @export_group("Attack")
 ## Damage yang diberikan ke musuh per pukulan
@@ -339,6 +342,28 @@ func heal(amount: int) -> void:
 	
 	_update_auto_healer_state()
 
+func apply_speed_boost(bonus_speed: float = 80.0, duration: float = 5.0) -> void:
+	if current_health <= 0 or bonus_speed <= 0.0 or duration <= 0.0:
+		return
+	if _base_speed < 0.0 or not is_speed_boosted:
+		_base_speed = speed
+	is_speed_boosted = true
+	speed = _base_speed + bonus_speed
+	if _speed_boost_tween and _speed_boost_tween.is_valid():
+		_speed_boost_tween.kill()
+	if animated_sprite and not is_burned:
+		animated_sprite.modulate = Color(0.75, 1.0, 1.35, 1.0)
+	if is_inside_tree():
+		_speed_boost_tween = create_tween()
+		_speed_boost_tween.tween_interval(duration)
+		_speed_boost_tween.tween_callback(func():
+			speed = _base_speed
+			is_speed_boosted = false
+			if animated_sprite and not is_burned:
+				animated_sprite.modulate = Color(1, 1, 1, 1)
+		)
+	print("[Player] Speed Potion aktif! +%.0f speed (total %.0f) selama %.1f detik." % [bonus_speed, speed, duration])
+
 func apply_burn_effect(duration: float = 2.0) -> void:
 	if not animated_sprite or not is_inside_tree() or current_health <= 0:
 		return
@@ -389,6 +414,11 @@ func die() -> void:
 	if _burn_tween and _burn_tween.is_valid():
 		_burn_tween.kill()
 	is_burned = false
+	if _speed_boost_tween and _speed_boost_tween.is_valid():
+		_speed_boost_tween.kill()
+	if is_speed_boosted and _base_speed >= 0.0:
+		speed = _base_speed
+	is_speed_boosted = false
 	_update_auto_healer_state()
 	died.emit()
 
