@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://df671j8e4w0y2" path="res://scenes/health_bar.tscn" id="3_hbar"]
 [ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="4_pause"]
 [ext_resource type="PackedScene" path="res://scenes/radial_item_bar.tscn" id="5_radial"]
+[ext_resource type="PackedScene" path="res://scenes/score_bar.tscn" id="6_score"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_dqkch"]
 atlas = ExtResource("2_qhqgy")
@@ -159,3 +160,5 @@ one_shot = true
 [node name="PauseMenu" parent="." instance=ExtResource("4_pause")]
 
 [node name="RadialItemBarUI" parent="." instance=ExtResource("5_radial")]
+
+[node name="ScoreBarUI" parent="." instance=ExtResource("6_score")]

@@ -428,7 +428,7 @@ shape = SubResource("RectangleShape2D_mtxcv")
 position = Vector2(75, 1371)
 
 [node name="OrcEnemy" parent="." unique_id=1205140628 instance=ExtResource("10_314p5")]
-position = Vector2(370, 1332)
+position = Vector2(621, 1325)
 
 [node name="treeFire" parent="." unique_id=474950544 instance=ExtResource("11_mtxcv")]
 position = Vector2(262, 1318)
