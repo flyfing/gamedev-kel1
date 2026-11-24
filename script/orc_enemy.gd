@@ -28,6 +28,8 @@ const DIRECTIONS: Array[Vector2] = [
 @export var max_health: int = 60
 var current_health: int = 60
 var is_dead: bool = false
+## ID unik opsional dalam satu map; jika kosong otomatis memakai path relatif terhadap root map
+@export var entity_id: String = ""
 
 @export_group("Movement")
 ## Kecepatan jalan saat wander (idle movement)
@@ -630,6 +632,9 @@ func die() -> void:
 		return
 	is_dead = true
 	can_attack = false
+	var map_mgr := get_node_or_null("/root/MapStateManager")
+	if map_mgr:
+		map_mgr.mark_enemy_defeated(self)
 	attack_cooldown_left = 0.0
 	if cooldown_timer and not cooldown_timer.is_stopped():
 		cooldown_timer.stop()

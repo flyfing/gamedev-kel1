@@ -11,7 +11,8 @@
 [ext_resource type="PackedScene" uid="uid://cxhvcxb6vcdn" path="res://scenes/transition.tscn" id="8_ug03p"]
 [ext_resource type="PackedScene" path="res://scenes/orc_enemy.tscn" id="10_314p5"]
 [ext_resource type="PackedScene" uid="uid://c5vxqerf18nm1" path="res://scenes/treeFire.tscn" id="11_mtxcv"]
-[ext_resource type="PackedScene" uid="uid://d1tem2p1ckup3" path="res://scenes/item_pickup.tscn" id="12_pickup"]
+[ext_resource type="PackedScene" uid="uid://chealpotion01" path="res://ItemCollectable/HealPotion.tscn" id="13_heal_potion"]
+[ext_resource type="PackedScene" uid="uid://cspeedboost01" path="res://ItemCollectable/SpeedBoost.tscn" id="14_speed_boost"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_vecsp"]
 texture = ExtResource("1_s6n0d")
@@ -433,28 +434,14 @@ position = Vector2(370, 1332)
 position = Vector2(262, 1318)
 scale = Vector2(0.15928683, 0.15928683)
 
-[node name="PickupBow" parent="." instance=ExtResource("12_pickup")]
-position = Vector2(215, 1374)
-item_id = "bow"
+[node name="HealPotion" parent="." unique_id=296807162 instance=ExtResource("13_heal_potion")]
+position = Vector2(71, 1407)
 
-[node name="PickupHealPotion" parent="." instance=ExtResource("12_pickup")]
-position = Vector2(250, 1374)
-item_id = "heal_potion"
-item_name = "Heal Potion"
-pickup_amount = 1
-max_stack = 10
+[node name="HealPotion2" parent="." unique_id=2145083129 instance=ExtResource("13_heal_potion")]
+position = Vector2(87, 1370)
 
-[node name="PickupSpeedPotion" parent="." instance=ExtResource("12_pickup")]
-position = Vector2(250, 1410)
-item_id = "speed_potion"
-item_name = "Speed Potion"
-pickup_amount = 1
-max_stack = 10
+[node name="HealPotion3" parent="." unique_id=288268695 instance=ExtResource("13_heal_potion")]
+position = Vector2(136, 1324)
 
-[node name="PickupBomb" parent="." instance=ExtResource("12_pickup")]
-position = Vector2(285, 1374)
-item_id = "bomb"
-
-[node name="PickupLantern" parent="." instance=ExtResource("12_pickup")]
-position = Vector2(320, 1374)
-item_id = "lantern"
+[node name="SpeedBoost" parent="." unique_id=2060626764 instance=ExtResource("14_speed_boost")]
+position = Vector2(96, 1318)

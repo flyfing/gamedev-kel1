@@ -2,6 +2,8 @@ class_name RadialSlotWidget
 extends Control
 
 signal slot_clicked(slot_index: int)
+signal slot_pressed(slot_index: int)
+signal slot_released(slot_index: int)
 
 var slot_index: int = 0
 var item: RadialItemData = null
@@ -13,6 +15,7 @@ var _recoil_offset: Vector2 = Vector2.ZERO
 var _pulse_scale: float = 1.0
 var _slash_alpha: float = 0.0
 var _slash_color: Color = Color.WHITE
+var _hold_progress: float = 0.0
 var _anim_tween: Tween = null
 var _font: Font = null
 
@@ -36,6 +39,14 @@ func setup_slot(idx: int, p_item: RadialItemData, p_active_tex: Texture2D, p_ina
 func set_focused(focused: bool) -> void:
 	if is_focused != focused:
 		is_focused = focused
+		if not is_focused:
+			_hold_progress = 0.0
+		queue_redraw()
+
+func set_hold_progress(progress: float) -> void:
+	var clamped := clampf(progress, 0.0, 1.0)
+	if not is_equal_approx(_hold_progress, clamped):
+		_hold_progress = clamped
 		queue_redraw()
 
 func play_trigger_pulse(accent_color: Color = Color.WHITE) -> void:
@@ -130,9 +141,13 @@ func play_claim_pop() -> void:
 	, 1.0, 0.0, 0.30)
 
 func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		accept_event()
-		slot_clicked.emit(slot_index)
+		if event.pressed:
+			slot_pressed.emit(slot_index)
+			slot_clicked.emit(slot_index)
+		else:
+			slot_released.emit(slot_index)
 
 func _draw() -> void:
 	var w := size.x
@@ -197,6 +212,12 @@ func _draw() -> void:
 	if _slash_alpha > 0.01:
 		var c := Color(_slash_color.r, _slash_color.g, _slash_color.b, _slash_alpha)
 		draw_arc(center, radius - 2.0, -PI * 0.75, PI * 0.35, 16, c, 3.0)
+	
+	# 5b. Cincin progres Hold 2 detik saat menggunakan Potion
+	if is_focused and _hold_progress > 0.001 and item != null:
+		var hold_col := Color("#58d8ff") if item.id == "speed_potion" else Color("#58f268")
+		draw_arc(center, radius - 2.0, 0.0, TAU, 24, Color(0.08, 0.10, 0.14, 0.7), 3.0)
+		draw_arc(center, radius - 2.0, -PI * 0.5, -PI * 0.5 + TAU * _hold_progress, 28, hold_col, 3.5)
 	
 	# 6. Badge Nomor Slot (1..5) di kiri atas
 	if _font:

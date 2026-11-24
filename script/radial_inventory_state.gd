@@ -58,6 +58,19 @@ func find_first_empty_slot() -> int:
 			return i
 	return -1
 
+func find_nearest_available_slot(from_index: int) -> int:
+	var n := slots.size()
+	for offset in range(1, n):
+		var left := from_index - offset
+		if left >= 0 and is_slot_unlocked(left):
+			return left
+		var right := from_index + offset
+		if right < n and is_slot_unlocked(right):
+			return right
+	if is_slot_unlocked(0):
+		return 0
+	return -1
+
 func find_stackable_slot(item_id: String) -> int:
 	for i in range(slots.size()):
 		var s := slots[i]
@@ -176,11 +189,20 @@ func use_active_item() -> bool:
 			return true
 			
 		RadialItemData.ItemType.CONSUMABLE:
+			var used_idx := active_index
 			item.count = maxi(0, item.count - 1)
 			if item.cooldown_duration > 0.0:
 				item.cooldown_remaining = item.cooldown_duration
-			slot_state_changed.emit(active_index, item)
-			item_used.emit(active_index, item)
+			item_used.emit(used_idx, item)
+			if item.count < 1:
+				slots[used_idx] = null
+				slot_state_changed.emit(used_idx, null)
+				var next_idx := find_nearest_available_slot(used_idx)
+				if next_idx >= 0:
+					active_index = next_idx
+					active_slot_changed.emit(active_index, get_active_item())
+			else:
+				slot_state_changed.emit(used_idx, item)
 			return true
 			
 		RadialItemData.ItemType.COOLDOWN:

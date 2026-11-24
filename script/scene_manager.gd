@@ -76,6 +76,9 @@ func change_scene(
 		overlay.mouse_filter = Control.MOUSE_FILTER_STOP
 	
 	var previous_scene = get_tree().current_scene
+	var map_mgr = get_node_or_null("/root/MapStateManager")
+	if map_mgr and previous_scene:
+		map_mgr.save_map_state(previous_scene)
 	
 	# 2. Ganti Scene
 	var err = get_tree().change_scene_to_file(resolved_path)
@@ -94,6 +97,8 @@ func change_scene(
 	await get_tree().process_frame
 	
 	var new_scene = get_tree().current_scene
+	if map_mgr and new_scene:
+		map_mgr.apply_map_state(new_scene)
 	scene_loaded.emit(new_scene)
 	
 	# 3. Posisikan Player di Scene Baru

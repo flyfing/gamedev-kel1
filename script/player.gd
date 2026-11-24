@@ -68,6 +68,7 @@ func _ready() -> void:
 	_setup_inputs()
 	_setup_attack_system()
 	_setup_auto_healer()
+	_connect_radial_hold_signals()
 	if animated_sprite:
 		animated_sprite.play("idle_front")
 
@@ -105,7 +106,40 @@ func _setup_attack_system() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("attack"):
+		if is_holding_potion():
+			return
 		attack()
+
+func get_radial_item_bar() -> RadialItemBarUI:
+	var radial := get_node_or_null("RadialItemBarUI") as RadialItemBarUI
+	if not radial and get_tree():
+		radial = get_tree().root.find_child("RadialItemBarUI", true, false) as RadialItemBarUI
+	return radial
+
+func get_held_item() -> RadialItemData:
+	var radial := get_radial_item_bar()
+	return radial.get_held_item() if radial else null
+
+func is_holding_potion() -> bool:
+	var radial := get_radial_item_bar()
+	return radial != null and radial.is_holding_potion()
+
+func _connect_radial_hold_signals() -> void:
+	var radial := get_radial_item_bar()
+	if not radial:
+		return
+	if not radial.potion_hold_progressed.is_connected(_on_potion_hold_changed):
+		radial.potion_hold_progressed.connect(_on_potion_hold_changed)
+	if not radial.potion_hold_cancelled.is_connected(_on_potion_hold_ended):
+		radial.potion_hold_cancelled.connect(_on_potion_hold_ended)
+	if not radial.potion_hold_completed.is_connected(_on_potion_hold_ended):
+		radial.potion_hold_completed.connect(_on_potion_hold_ended)
+
+func _on_potion_hold_changed(_item: RadialItemData, _progress: float) -> void:
+	queue_redraw()
+
+func _on_potion_hold_ended(_item: RadialItemData) -> void:
+	queue_redraw()
 
 func get_facing_direction() -> Vector2:
 	if abs(last_direction.x) >= abs(last_direction.y):
@@ -164,6 +198,9 @@ func is_target_in_attack_sector(target: Node2D, attack_dir: Vector2) -> bool:
 	return dot >= min_dot
 
 func attack() -> void:
+	# Jika sedang memegang potion, blokir serangan
+	if is_holding_potion():
+		return
 	# Jika sedang cooldown atau sudah mati, tidak bisa menyerang
 	if not can_attack or current_health <= 0:
 		return
@@ -278,6 +315,18 @@ func _draw() -> void:
 		var angle = slash_dir.angle()
 		var half_arc = deg_to_rad(attack_arc_angle * 0.5)
 		draw_arc(Vector2.ZERO, attack_range * 0.85, angle - half_arc, angle + half_arc, 16, Color(1, 1, 1, 0.85), 3.0)
+	
+	# Bar progres channeling saat menahan penggunaan potion (2 detik)
+	var radial := get_radial_item_bar()
+	if radial and radial.get_hold_progress() > 0.001:
+		var prog := radial.get_hold_progress()
+		var held := radial.get_held_item()
+		var fill_col := Color("#58d8ff") if (held and held.id == "speed_potion") else Color("#58f268")
+		var bar_w := 28.0
+		var bar_h := 5.0
+		var bar_pos := Vector2(-bar_w * 0.5, -26.0)
+		draw_rect(Rect2(bar_pos - Vector2(1, 1), Vector2(bar_w + 2, bar_h + 2)), Color("#111318"))
+		draw_rect(Rect2(bar_pos, Vector2(bar_w * prog, bar_h)), fill_col)
 
 func _is_enemy(body: Node2D) -> bool:
 	return body.is_in_group("enemy") or (body.get_script() and "enemy" in body.get_script().resource_path.to_lower())

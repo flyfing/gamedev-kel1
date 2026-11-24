@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 
 SceneManager="*res://script/scene_manager.gd"
 GameSettings="*res://script/game_settings.gd"
+MapStateManager="*res://script/map_state_manager.gd"
 
 [display]
 

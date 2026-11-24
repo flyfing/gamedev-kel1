@@ -23,6 +23,8 @@ signal picked_up(item_id: String, amount_taken: int, player: Node2D)
 @export var auto_collect_on_touch: bool = true
 @export var respawn_on_pickup: bool = false
 @export_range(1.0, 120.0, 0.5) var respawn_delay: float = 10.0
+## ID unik opsional dalam satu map; jika kosong otomatis memakai path relatif terhadap root map
+@export var entity_id: String = ""
 
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var prompt_label: Label = get_node_or_null("PromptLabel") as Label
@@ -45,6 +47,7 @@ var _icons := {
 }
 
 func _ready() -> void:
+	add_to_group("item_pickup")
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	input_pickable = true
 	_initial_pickup_amount = pickup_amount
@@ -183,6 +186,9 @@ func _try_claim(player: Node2D) -> bool:
 	if respawn_on_pickup:
 		_start_respawn()
 	else:
+		var map_mgr := get_node_or_null("/root/MapStateManager")
+		if map_mgr:
+			map_mgr.mark_item_collected(self)
 		queue_free()
 	return true
 
