@@ -48,10 +48,18 @@ var _speed_boost_tween: Tween = null
 ## Durasi aktif hitbox saat senjata diayunkan (detik)
 @export var attack_active_duration: float = 0.12
 
+const SFX_PLAYER_PUNCH := preload("res://assets/sounds/player_punch.wav")
+const SFX_PLAYER_HURT := preload("res://assets/sounds/player_hurt.wav")
+const SFX_COLLECT_ITEM := preload("res://assets/sounds/collect_item.wav")
+
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var attack_area: Area2D = get_node_or_null("AttackArea")
 @onready var attack_collision: CollisionShape2D = get_node_or_null("AttackArea/CollisionShape2D")
 @onready var attack_timer: Timer = get_node_or_null("AttackCooldownTimer")
+
+var _sfx_punch: AudioStreamPlayer = null
+var _sfx_hurt: AudioStreamPlayer = null
+var _sfx_collect_item: AudioStreamPlayer = null
 
 var last_direction: Vector2 = Vector2.DOWN
 var can_attack: bool = true
@@ -66,6 +74,7 @@ func _ready() -> void:
 	add_to_group("player")
 	_apply_game_settings()
 	_setup_inputs()
+	_setup_sfx()
 	_setup_attack_system()
 	_setup_auto_healer()
 	_connect_radial_hold_signals()
@@ -83,6 +92,27 @@ func _apply_game_settings() -> void:
 	_update_auto_healer_state()
 	if gs.has_signal("settings_changed") and not gs.settings_changed.is_connected(_apply_game_settings):
 		gs.settings_changed.connect(_apply_game_settings)
+
+func _setup_sfx() -> void:
+	_sfx_punch = _ensure_sfx_player("PunchSfx", SFX_PLAYER_PUNCH)
+	_sfx_hurt = _ensure_sfx_player("HurtSfx", SFX_PLAYER_HURT)
+	_sfx_collect_item = _ensure_sfx_player("CollectItemSfx", SFX_COLLECT_ITEM)
+
+func _ensure_sfx_player(node_name: String, stream: AudioStream) -> AudioStreamPlayer:
+	var sfx := get_node_or_null(node_name) as AudioStreamPlayer
+	if not sfx:
+		sfx = AudioStreamPlayer.new()
+		sfx.name = node_name
+		add_child(sfx)
+	if sfx.stream == null:
+		sfx.stream = stream
+	return sfx
+
+func play_collect_item_sfx() -> void:
+	if not _sfx_collect_item:
+		_sfx_collect_item = _ensure_sfx_player("CollectItemSfx", SFX_COLLECT_ITEM)
+	if _sfx_collect_item:
+		_sfx_collect_item.play()
 
 func _setup_attack_system() -> void:
 	if not attack_timer:
@@ -211,6 +241,8 @@ func attack() -> void:
 	slash_dir = facing
 	
 	print("[Player] Menyerang ke arah %s! (Cooldown %.1fs)" % [facing, attack_cooldown])
+	if _sfx_punch:
+		_sfx_punch.play()
 	
 	_update_attack_hitbox(facing)
 	_set_hitbox_active(true)
@@ -438,6 +470,8 @@ func take_damage(amount: int) -> void:
 	
 	current_health = max(0, current_health - amount)
 	health_changed.emit(current_health, max_health)
+	if _sfx_hurt:
+		_sfx_hurt.play()
 	print("[Player] Terkena serangan! Damage: %d | Sisa HP: %d/%d" % [amount, current_health, max_health])
 	
 	# Efek visual flash merah ketika terkena serangan (hanya jika tidak sedang berstatus terbakar merah)
