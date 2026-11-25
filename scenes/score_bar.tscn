@@ -1,6 +1,10 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://script/score_bar.gd" id="1_sbar"]
+[ext_resource type="Script" uid="uid://cqojtx603eb62" path="res://script/score_bar.gd" id="1_sbar"]
+[ext_resource type="Texture2D" uid="uid://dhgydk6kbvey8" path="res://assets/images/ui/score_bar_bg.png" id="2_bg"]
+[ext_resource type="Texture2D" uid="uid://dijv2xodmiqsp" path="res://assets/images/ui/score_bar_fill.png" id="3_fill"]
+[ext_resource type="Texture2D" path="res://assets/images/ui/score_trophy_icon.png" id="4_trophy"]
+[ext_resource type="Texture2D" uid="uid://0iupcm05sh1" path="res://assets/images/ui/score_sparkle_icon.png" id="5_sparkle"]
 
 [node name="ScoreBarUI" type="CanvasLayer"]
 layer = 10
@@ -9,47 +13,100 @@ script = ExtResource("1_sbar")
 [node name="BarContainer" type="Control" parent="."]
 texture_filter = 1
 layout_mode = 3
-anchors_preset = 0
-offset_left = 20.0
-offset_top = 80.0
-offset_right = 200.0
-offset_bottom = 112.0
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -180.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = 76.0
+grow_horizontal = 0
 mouse_filter = 2
 
-[node name="BarVisual" type="Control" parent="BarContainer"]
+[node name="Background" type="TextureRect" parent="BarContainer"]
 texture_filter = 1
 layout_mode = 0
-offset_right = 156.0
-offset_bottom = 32.0
+offset_right = 160.0
+offset_bottom = 56.0
+mouse_filter = 2
+texture = ExtResource("2_bg")
+
+[node name="FillBar" type="TextureRect" parent="BarContainer"]
+texture_filter = 1
+layout_mode = 0
+offset_left = 4.0
+offset_top = 16.0
+offset_right = 116.0
+offset_bottom = 40.0
+mouse_filter = 2
+texture = ExtResource("3_fill")
+
+[node name="ShimmerOverlay" type="Control" parent="BarContainer"]
+texture_filter = 1
+layout_mode = 0
+offset_left = 4.0
+offset_top = 16.0
+offset_right = 116.0
+offset_bottom = 40.0
 mouse_filter = 2
 
 [node name="ScoreLabel" type="Label" parent="BarContainer"]
 texture_filter = 1
 layout_mode = 0
-offset_left = 34.0
-offset_top = 3.0
-offset_right = 128.0
-offset_bottom = 25.0
+offset_left = 18.0
+offset_top = 16.0
+offset_right = 110.0
+offset_bottom = 40.0
+pivot_offset = Vector2(46, 12)
+mouse_filter = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0.0666667, 0.0745098, 0.0941176, 1)
-theme_override_constants/outline_size = 3
+theme_override_colors/font_shadow_color = Color(0.12, 0.05, 0.01, 0.85)
+theme_override_colors/font_outline_color = Color(0.0823529, 0.0784314, 0.12549, 1)
+theme_override_constants/shadow_offset_y = 2
+theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 13
 text = "0"
-horizontal_alignment = 0
+horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="GainPopup" type="Label" parent="BarContainer"]
-modulate = Color(1, 0.88, 0.34, 0)
+[node name="TrophyIcon" type="TextureRect" parent="BarContainer"]
 texture_filter = 1
 layout_mode = 0
-offset_left = 142.0
-offset_top = 2.0
-offset_right = 194.0
-offset_bottom = 24.0
-theme_override_colors/font_color = Color(1, 0.88, 0.34, 1)
-theme_override_colors/font_outline_color = Color(0.0666667, 0.0745098, 0.0941176, 1)
-theme_override_constants/outline_size = 3
-theme_override_font_sizes/font_size = 13
+offset_left = 108.0
+offset_top = 4.0
+offset_right = 156.0
+offset_bottom = 52.0
+pivot_offset = Vector2(24, 24)
+mouse_filter = 2
+texture = ExtResource("4_trophy")
+
+[node name="SparkleIcon" type="TextureRect" parent="BarContainer"]
+texture_filter = 1
+layout_mode = 0
+offset_left = 104.0
+offset_top = 28.0
+offset_right = 124.0
+offset_bottom = 48.0
+pivot_offset = Vector2(10, 10)
+mouse_filter = 2
+texture = ExtResource("5_sparkle")
+
+[node name="GainPopup" type="Label" parent="BarContainer"]
+modulate = Color(1, 0.933333, 0.470588, 0)
+texture_filter = 1
+layout_mode = 0
+offset_left = -64.0
+offset_top = 16.0
+offset_right = -6.0
+offset_bottom = 40.0
+pivot_offset = Vector2(44, 12)
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.933333, 0.470588, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.7)
+theme_override_colors/font_outline_color = Color(0.0823529, 0.0784314, 0.12549, 1)
+theme_override_constants/shadow_offset_y = 1
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 14
 text = "+20"
-horizontal_alignment = 0
+horizontal_alignment = 2
 vertical_alignment = 1
