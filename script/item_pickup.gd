@@ -3,6 +3,8 @@ extends Area2D
 
 signal picked_up(item_id: String, amount_taken: int, player: Node2D)
 
+const SFX_COLLECT_ITEM := preload("res://assets/sounds/collect_item.wav")
+
 @export_enum("heal_potion", "speed_potion", "bow", "bomb", "lantern", "sword") var item_id: String = "heal_potion":
 	set(value):
 		item_id = value
@@ -177,6 +179,7 @@ func _try_claim(player: Node2D) -> bool:
 	if added <= 0:
 		return false
 	
+	_play_collect_sfx(player)
 	picked_up.emit(data.id, added, player)
 	if data.item_type == RadialItemData.ItemType.CONSUMABLE and added < pickup_amount:
 		pickup_amount -= added
@@ -191,6 +194,17 @@ func _try_claim(player: Node2D) -> bool:
 			map_mgr.mark_item_collected(self)
 		queue_free()
 	return true
+
+func _play_collect_sfx(player: Node2D) -> void:
+	if is_instance_valid(player) and player.has_method("play_collect_item_sfx"):
+		player.play_collect_item_sfx()
+		return
+	if is_inside_tree() and get_tree().current_scene:
+		var sfx := AudioStreamPlayer.new()
+		sfx.stream = SFX_COLLECT_ITEM
+		get_tree().current_scene.add_child(sfx)
+		sfx.finished.connect(sfx.queue_free)
+		sfx.play()
 
 func _start_respawn() -> void:
 	_respawning = true
