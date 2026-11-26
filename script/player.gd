@@ -6,6 +6,8 @@ signal healed(amount: int, current_hp: int, max_hp: int)
 signal auto_healer_status_changed(is_active: bool)
 signal died
 signal attack_performed(target: Node2D, damage: int)
+signal white_light_activated(duration: float)
+signal white_light_ended
 
 @export_group("Movement")
 @export var speed: float = 150.0
@@ -35,6 +37,10 @@ var _flash_tween: Tween = null
 var _base_speed: float = -1.0
 var is_speed_boosted: bool = false
 var _speed_boost_tween: Tween = null
+var is_input_locked: bool = false
+var has_white_light: bool = false
+var _white_light_timer: Timer = null
+var _white_light_tween: Tween = null
 
 @export_group("Attack")
 ## Damage yang diberikan ke musuh per pukulan
@@ -135,6 +141,8 @@ func _setup_attack_system() -> void:
 	_set_hitbox_active(false)
 
 func _unhandled_input(event: InputEvent) -> void:
+	if is_input_locked or current_health <= 0:
+		return
 	if event.is_action_pressed("attack"):
 		if is_holding_potion():
 			return
@@ -228,6 +236,8 @@ func is_target_in_attack_sector(target: Node2D, attack_dir: Vector2) -> bool:
 	return dot >= min_dot
 
 func attack() -> void:
+	if is_input_locked:
+		return
 	# Jika sedang memegang potion, blokir serangan
 	if is_holding_potion():
 		return
@@ -432,7 +442,7 @@ func apply_speed_boost(bonus_speed: float = 80.0, duration: float = 5.0) -> void
 	speed = _base_speed + bonus_speed
 	if _speed_boost_tween and _speed_boost_tween.is_valid():
 		_speed_boost_tween.kill()
-	if animated_sprite and not is_burned:
+	if animated_sprite and not is_burned and not has_white_light:
 		animated_sprite.modulate = Color(0.75, 1.0, 1.35, 1.0)
 	if is_inside_tree():
 		_speed_boost_tween = create_tween()
@@ -440,8 +450,8 @@ func apply_speed_boost(bonus_speed: float = 80.0, duration: float = 5.0) -> void
 		_speed_boost_tween.tween_callback(func():
 			speed = _base_speed
 			is_speed_boosted = false
-			if animated_sprite and not is_burned:
-				animated_sprite.modulate = Color(1, 1, 1, 1)
+			if not has_white_light:
+				_restore_sprite_modulate()
 		)
 	print("[Player] Speed Potion aktif! +%.0f speed (total %.0f) selama %.1f detik." % [bonus_speed, speed, duration])
 
@@ -474,8 +484,8 @@ func take_damage(amount: int) -> void:
 		_sfx_hurt.play()
 	print("[Player] Terkena serangan! Damage: %d | Sisa HP: %d/%d" % [amount, current_health, max_health])
 	
-	# Efek visual flash merah ketika terkena serangan (hanya jika tidak sedang berstatus terbakar merah)
-	if animated_sprite and is_inside_tree() and not is_burned:
+	# Efek visual flash merah ketika terkena serangan (hanya jika tidak sedang berstatus terbakar merah atau white light)
+	if animated_sprite and is_inside_tree() and not is_burned and not has_white_light:
 		if _flash_tween and _flash_tween.is_valid():
 			_flash_tween.kill()
 		_flash_tween = create_tween()
@@ -502,10 +512,101 @@ func die() -> void:
 	if is_speed_boosted and _base_speed >= 0.0:
 		speed = _base_speed
 	is_speed_boosted = false
+	clear_white_light()
 	_update_auto_healer_state()
 	died.emit()
 
+func _exit_tree() -> void:
+	clear_white_light()
+
+func set_cutscene_locked(locked: bool) -> void:
+	is_input_locked = locked
+	if locked:
+		velocity = Vector2.ZERO
+		update_animation(Vector2.ZERO)
+
+func activate_white_light(duration: float = 5.0) -> void:
+	if current_health <= 0 or duration <= 0.0:
+		return
+
+	# Clean up any existing tween/timer to prevent duplicates or stacking
+	if _white_light_tween and _white_light_tween.is_valid():
+		_white_light_tween.kill()
+		_white_light_tween = null
+
+	if not _white_light_timer:
+		_white_light_timer = get_node_or_null("WhiteLightTimer") as Timer
+	if not _white_light_timer:
+		_white_light_timer = Timer.new()
+		_white_light_timer.name = "WhiteLightTimer"
+		_white_light_timer.one_shot = true
+		add_child(_white_light_timer)
+	if not _white_light_timer.timeout.is_connected(_on_white_light_timeout):
+		_white_light_timer.timeout.connect(_on_white_light_timeout)
+
+	has_white_light = true
+	_white_light_timer.stop()
+	_white_light_timer.wait_time = duration
+	_white_light_timer.start(duration)
+
+	_start_white_light_flash()
+	white_light_activated.emit(duration)
+	print("[Player] White Light Power aktif selama %.1f detik!" % duration)
+
+func consume_white_light() -> bool:
+	if not has_white_light:
+		return false
+	print("[Player] White Light Power digunakan untuk menyerang Boss!")
+	clear_white_light()
+	return true
+
+func clear_white_light() -> void:
+	var was_active := has_white_light
+	has_white_light = false
+
+	if _white_light_timer and is_instance_valid(_white_light_timer) and not _white_light_timer.is_stopped():
+		_white_light_timer.stop()
+	if _white_light_tween and _white_light_tween.is_valid():
+		_white_light_tween.kill()
+		_white_light_tween = null
+
+	_restore_sprite_modulate()
+	if was_active:
+		white_light_ended.emit()
+
+func _on_white_light_timeout() -> void:
+	if has_white_light:
+		print("[Player] White Light Power habis (timeout 5 detik).")
+		clear_white_light()
+
+func _start_white_light_flash() -> void:
+	if not animated_sprite or not is_inside_tree():
+		return
+	if _white_light_tween and _white_light_tween.is_valid():
+		_white_light_tween.kill()
+	# Slow, clear white pulse (0.35s fade up, 0.35s fade back)
+	_white_light_tween = create_tween()
+	_white_light_tween.set_loops()
+	_white_light_tween.tween_property(animated_sprite, "modulate", Color(2.2, 2.2, 2.2, 1.0), 0.35)
+	_white_light_tween.tween_property(animated_sprite, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.35)
+
+func _restore_sprite_modulate() -> void:
+	if not animated_sprite or not is_instance_valid(animated_sprite):
+		return
+	if is_burned:
+		animated_sprite.modulate = Color(1.8, 0.3, 0.3, 1.0)
+	elif is_speed_boosted:
+		animated_sprite.modulate = Color(0.75, 1.0, 1.35, 1.0)
+	else:
+		animated_sprite.modulate = Color(1.0, 1.0, 1.0, 1.0)
+
 func _physics_process(delta: float) -> void:
+	if is_input_locked or current_health <= 0:
+		velocity = Vector2.ZERO
+		move_and_slide()
+		update_animation(Vector2.ZERO)
+		return
+
 	var direction := get_input_direction()
 	
 	if direction != Vector2.ZERO:
