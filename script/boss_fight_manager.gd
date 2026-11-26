@@ -7,6 +7,7 @@ signal white_light_spawned(item: Node2D)
 signal boss_defeated
 
 const WHITE_LIGHT_SCENE := preload("res://scenes/white_light.tscn")
+const BOSS_BATTLE_THEME := preload("res://assets/sounds/boss_battle_theme.wav")
 
 @export var arena_bounds: Rect2 = Rect2(96.0, 96.0, 576.0, 384.0)
 @export var kills_for_white_light: int = 5
@@ -41,6 +42,7 @@ var orc_kill_count: int = 0
 var _counted_enemy_ids: Dictionary = {}
 var _banner_tween: Tween = null
 var _cutscene_tween: Tween = null
+var _bgm_player: AudioStreamPlayer = null
 
 func _ready() -> void:
 	_resolve_nodes()
@@ -52,6 +54,8 @@ func _exit_tree() -> void:
 		_banner_tween.kill()
 	if _cutscene_tween and _cutscene_tween.is_valid():
 		_cutscene_tween.kill()
+	if _bgm_player and is_instance_valid(_bgm_player):
+		_bgm_player.stop()
 	if player and is_instance_valid(player) and player.has_method("clear_white_light"):
 		player.clear_white_light()
 
@@ -133,6 +137,7 @@ func _on_activation_area_body_entered(body: Node2D) -> void:
 
 func _run_intro_cutscene() -> void:
 	cutscene_started.emit()
+	_play_boss_battle_theme()
 	if player:
 		player.set_cutscene_locked(true)
 	if boss:
@@ -259,6 +264,7 @@ func _on_player_white_light_ended() -> void:
 func _on_boss_died() -> void:
 	_boss_is_dead = true
 	_fight_active = false
+	_stop_boss_battle_theme()
 	if boss:
 		_update_boss_hp_ui(0, boss.max_health)
 	if player and player.has_method("clear_white_light"):
@@ -283,3 +289,26 @@ func _show_status_banner(text: String, duration: float = 2.0) -> void:
 		if is_instance_valid(_status_banner_label):
 			_status_banner_label.visible = false
 	)
+
+func _play_boss_battle_theme() -> void:
+	if not is_inside_tree():
+		return
+	if not _bgm_player:
+		_bgm_player = get_node_or_null("BossBattleThemePlayer") as AudioStreamPlayer
+	if not _bgm_player:
+		_bgm_player = AudioStreamPlayer.new()
+		_bgm_player.name = "BossBattleThemePlayer"
+		_bgm_player.stream = BOSS_BATTLE_THEME
+		add_child(_bgm_player)
+	if not _bgm_player.finished.is_connected(_on_bgm_finished):
+		_bgm_player.finished.connect(_on_bgm_finished)
+	if not _bgm_player.playing:
+		_bgm_player.play()
+
+func _on_bgm_finished() -> void:
+	if not _boss_is_dead and is_inside_tree() and _bgm_player and is_instance_valid(_bgm_player):
+		_bgm_player.play()
+
+func _stop_boss_battle_theme() -> void:
+	if _bgm_player and is_instance_valid(_bgm_player) and _bgm_player.playing:
+		_bgm_player.stop()

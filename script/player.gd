@@ -158,6 +158,18 @@ func get_held_item() -> RadialItemData:
 	var radial := get_radial_item_bar()
 	return radial.get_held_item() if radial else null
 
+func get_active_attack_damage() -> int:
+	var held := get_held_item()
+	if held and held.id == "mighty_sword":
+		return maxi(attack_damage * 2, held.damage)
+	return attack_damage
+
+func get_active_attack_cooldown() -> float:
+	var held := get_held_item()
+	if held and held.id == "mighty_sword":
+		return minf(attack_cooldown * 0.4, 0.6)
+	return attack_cooldown
+
 func is_holding_potion() -> bool:
 	var radial := get_radial_item_bar()
 	return radial != null and radial.is_holding_potion()
@@ -250,7 +262,8 @@ func attack() -> void:
 	last_direction = facing
 	slash_dir = facing
 	
-	print("[Player] Menyerang ke arah %s! (Cooldown %.1fs)" % [facing, attack_cooldown])
+	var current_cd := get_active_attack_cooldown()
+	print("[Player] Menyerang ke arah %s! (Cooldown %.1fs)" % [facing, current_cd])
 	if _sfx_punch:
 		_sfx_punch.play()
 	
@@ -276,7 +289,7 @@ func attack() -> void:
 	
 	# Jalankan cooldown timer
 	if attack_timer and attack_timer.is_inside_tree():
-		attack_timer.start(attack_cooldown)
+		attack_timer.start(current_cd)
 
 func _check_and_damage_targets(facing: Vector2) -> void:
 	var candidates: Array[Node2D] = []
@@ -301,18 +314,19 @@ func _check_and_damage_targets(facing: Vector2) -> void:
 					candidates.append(child)
 	
 	# Saring kandidat menggunakan sektor arah hadap dan cegah double damage
+	var dmg := get_active_attack_damage()
 	var hit_count = 0
 	for target in candidates:
 		if is_instance_valid(target) and not _damaged_targets_current_swing.has(target):
 			if is_target_in_attack_sector(target, facing):
 				_damaged_targets_current_swing.append(target)
 				if target.has_method("take_damage"):
-					target.take_damage(attack_damage)
-				attack_performed.emit(target, attack_damage)
+					target.take_damage(dmg)
+				attack_performed.emit(target, dmg)
 				hit_count += 1
 	
 	if hit_count > 0:
-		print("[Player] Berhasil mengenai %d musuh di depan arah serangan! (-%d HP)" % [hit_count, attack_damage])
+		print("[Player] Berhasil mengenai %d musuh di depan arah serangan! (-%d HP)" % [hit_count, dmg])
 
 func _on_attack_area_body_entered(body: Node2D) -> void:
 	if not is_hitbox_active or body == self or not _is_enemy(body):
@@ -321,11 +335,12 @@ func _on_attack_area_body_entered(body: Node2D) -> void:
 		return
 	var facing = get_facing_direction()
 	if is_target_in_attack_sector(body, facing):
+		var dmg := get_active_attack_damage()
 		_damaged_targets_current_swing.append(body)
 		if body.has_method("take_damage"):
-			body.take_damage(attack_damage)
-		attack_performed.emit(body, attack_damage)
-		print("[Player] Musuh memasuki jangkauan ayunan serangan! (-%d HP)" % attack_damage)
+			body.take_damage(dmg)
+		attack_performed.emit(body, dmg)
+		print("[Player] Musuh memasuki jangkauan ayunan serangan! (-%d HP)" % dmg)
 
 func _on_attack_cooldown_timeout() -> void:
 	can_attack = true

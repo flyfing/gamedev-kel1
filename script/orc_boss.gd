@@ -297,7 +297,7 @@ func _enter_state(new_state: State) -> void:
 			_pick_new_walk_target()
 			play_animation("walk")
 		State.RUN:
-			play_animation("run")
+			play_animation("walk" if _get_alive_minion_count() > 0 else "run")
 		State.ATTACK:
 			velocity = Vector2.ZERO
 			can_attack = false
@@ -415,10 +415,14 @@ func _process_run_state(_delta: float) -> void:
 		_update_state(State.WALK, "Player outside detection radius")
 		return
 
+	var has_minions := _get_alive_minion_count() > 0
+	var move_speed := walk_speed if has_minions else run_speed
+	var move_anim := "walk" if has_minions else "run"
+
 	var run_dir := _apply_obstacle_avoidance(to_player.normalized())
 	_update_direction(run_dir)
-	velocity = run_dir * run_speed
-	play_animation("run")
+	velocity = run_dir * move_speed
+	play_animation(move_anim)
 
 func _apply_obstacle_avoidance(desired_dir: Vector2) -> Vector2:
 	if get_slide_collision_count() == 0:
@@ -563,38 +567,42 @@ func _perform_summon() -> void:
 func _compute_summon_positions(count: int) -> Array[Vector2]:
 	var result: Array[Vector2] = []
 	var candidate_pool: Array[Vector2] = []
+	var margin := 36.0
+	var min_x := arena_bounds.position.x + margin
+	var max_x := arena_bounds.end.x - margin
+	var min_y := arena_bounds.position.y + margin
+	var max_y := arena_bounds.end.y - margin
 
-	# Radial positions around boss
-	for i in range(count * 2):
-		var angle := (TAU / float(count * 2)) * float(i) + randf_range(-0.15, 0.15)
-		var pos := global_position + Vector2(cos(angle), sin(angle)) * summon_radius
-		pos.x = clampf(pos.x, arena_bounds.position.x + 24.0, arena_bounds.end.x - 24.0)
-		pos.y = clampf(pos.y, arena_bounds.position.y + 24.0, arena_bounds.end.y - 24.0)
+	# Random positions spread across the entire arena so minions surround from multiple directions
+	for i in range(count * 8):
+		var pos := Vector2(randf_range(min_x, max_x), randf_range(min_y, max_y))
 		candidate_pool.append(pos)
 
-	# Include configured safe spawn points from arena as fallbacks
-	for pt in _enemy_spawn_points:
+	# Include shuffled configured spawn points from arena as fallbacks
+	var shuffled_spawns := _enemy_spawn_points.duplicate()
+	shuffled_spawns.shuffle()
+	for pt in shuffled_spawns:
 		candidate_pool.append(pt)
 
 	var space_state := get_world_2d().direct_space_state if get_world_2d() else null
+	var player_pos := target_player.global_position if _is_target_valid(target_player) else Vector2.INF
 
 	for pos in candidate_pool:
 		if result.size() >= count:
 			break
-		if _is_position_clear(pos, space_state) and not _is_too_close_to_list(pos, result, 26.0):
+		if player_pos != Vector2.INF and pos.distance_to(player_pos) < 80.0:
+			continue
+		if _is_position_clear(pos, space_state) and not _is_too_close_to_list(pos, result, 80.0):
 			result.append(pos)
 
-	# Fill remaining slots from safe spawn points or jittered boss offsets if needed
+	# Fallback if arena is crowded
 	var fallback_idx := 0
 	while result.size() < count:
 		var fallback_pos: Vector2
-		if _enemy_spawn_points.size() > 0:
-			fallback_pos = _enemy_spawn_points[fallback_idx % _enemy_spawn_points.size()]
+		if shuffled_spawns.size() > 0:
+			fallback_pos = shuffled_spawns[fallback_idx % shuffled_spawns.size()]
 		else:
-			var angle := (TAU / float(count)) * float(result.size())
-			fallback_pos = global_position + Vector2(cos(angle), sin(angle)) * 48.0
-			fallback_pos.x = clampf(fallback_pos.x, arena_bounds.position.x + 24.0, arena_bounds.end.x - 24.0)
-			fallback_pos.y = clampf(fallback_pos.y, arena_bounds.position.y + 24.0, arena_bounds.end.y - 24.0)
+			fallback_pos = Vector2(randf_range(min_x, max_x), randf_range(min_y, max_y))
 		result.append(fallback_pos)
 		fallback_idx += 1
 

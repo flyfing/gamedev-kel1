@@ -10,8 +10,10 @@
 [ext_resource type="Texture2D" uid="uid://buvcnirjcvi8h" path="res://assets/images/map/tileset_5levels/five_level_tileset_32x32.png" id="8_wprm4"]
 [ext_resource type="PackedScene" uid="uid://1vkk2yf74t37" path="res://scenes/player.tscn" id="9_ue03u"]
 [ext_resource type="PackedScene" uid="uid://c5vxqerf18nm1" path="res://scenes/treeFire.tscn" id="11_a2bwh"]
-[ext_resource type="PackedScene" path="res://scenes/orc_boss.tscn" id="20_boss"]
+[ext_resource type="PackedScene" path="res://ItemCollectable/MightySword.tscn" id="14_ql2p3"]
+[ext_resource type="PackedScene" uid="uid://b44qckybbj0db" path="res://scenes/orc_boss.tscn" id="20_boss"]
 [ext_resource type="Script" uid="uid://dqemv7dfl7xsj" path="res://script/boss_fight_manager.gd" id="21_mgr"]
+[ext_resource type="PackedScene" uid="uid://chealpotion01" path="res://ItemCollectable/HealPotion.tscn" id="22_heal"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_vecsp"]
 texture = ExtResource("1_t13dd")
@@ -695,6 +697,12 @@ position_smoothing_speed = 8.0
 [node name="orc_boss" parent="." unique_id=155080144 instance=ExtResource("20_boss")]
 position = Vector2(384, 176)
 
+[node name="HealPotion1" parent="." unique_id=358539825 instance=ExtResource("22_heal")]
+position = Vector2(240, 444)
+
+[node name="HealPotion2" parent="." unique_id=308219353 instance=ExtResource("22_heal")]
+position = Vector2(528, 444)
+
 [node name="BossFightManager" type="Node" parent="." unique_id=1785836695]
 script = ExtResource("21_mgr")
 arena_bounds = Rect2(80, 80, 608, 416)
@@ -848,3 +856,6 @@ theme_override_font_sizes/font_size = 14
 text = "You conquered the Orc Boss!"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="MightySword" parent="." unique_id=203180695 instance=ExtResource("14_ql2p3")]
+position = Vector2(443, 463)

@@ -2,8 +2,11 @@ class_name WhiteLight
 extends Area2D
 
 signal collected(player: Node2D)
+signal expired
 
 @export var power_duration: float = 5.0
+@export var despawn_duration: float = 10.0
+@export var blink_warning_time: float = 2.0
 
 var _time: float = 0.0
 var _collected: bool = false
@@ -21,7 +24,27 @@ func _process(delta: float) -> void:
 	if _collected:
 		return
 	_time += delta
+	if despawn_duration > 0.0:
+		if _time >= despawn_duration:
+			_expire()
+			return
+		var time_left := despawn_duration - _time
+		if time_left <= blink_warning_time:
+			# Blink faster as it gets closer to disappearing
+			var blink_freq := 14.0 if time_left <= 1.0 else 8.0
+			modulate.a = 0.25 if sin(_time * blink_freq) < 0.0 else 1.0
+		else:
+			modulate.a = 1.0
 	queue_redraw()
+
+func _expire() -> void:
+	if _collected:
+		return
+	_collected = true
+	set_deferred("monitoring", false)
+	set_deferred("monitorable", false)
+	expired.emit()
+	queue_free()
 
 func _draw() -> void:
 	if _collected:

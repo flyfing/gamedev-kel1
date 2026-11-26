@@ -12,9 +12,3 @@ script = ExtResource("1_wl")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=906960523]
 shape = SubResource("CircleShape2D_wl")
 debug_color = Color(1, 1, 1, 0.3)
-
-[node name="ColorRect" type="ColorRect" parent="." unique_id=354058304]
-offset_left = -7.0
-offset_top = -7.0
-offset_right = 7.0
-offset_bottom = 7.0

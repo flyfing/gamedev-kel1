@@ -5,7 +5,7 @@ signal picked_up(item_id: String, amount_taken: int, player: Node2D)
 
 const SFX_COLLECT_ITEM := preload("res://assets/sounds/collect_item.wav")
 
-@export_enum("heal_potion", "speed_potion", "bow", "bomb", "lantern", "sword") var item_id: String = "heal_potion":
+@export_enum("heal_potion", "speed_potion", "bow", "bomb", "lantern", "sword", "mighty_sword") var item_id: String = "heal_potion":
 	set(value):
 		item_id = value
 		_update_visuals()
@@ -40,6 +40,7 @@ var _respawning: bool = false
 
 var _icons := {
 	"sword": preload("res://assets/images/ui/icon_sword.png"),
+	"mighty_sword": preload("res://ItemCollectable/mighty_sword.png"),
 	"bow": preload("res://assets/images/ui/icon_bow.png"),
 	"heal_potion": preload("res://assets/images/ui/icon_potion.png"),
 	"potion": preload("res://assets/images/ui/icon_potion.png"),
@@ -145,6 +146,9 @@ func build_item_data() -> RadialItemData:
 		"sword":
 			var s_name := item_name if not item_name.is_empty() else "Pedang Besi"
 			return RadialItemData.create("sword", s_name, RadialItemData.ItemType.MELEE, tex, -1, 0.0, 15, 0)
+		"mighty_sword":
+			var ms_name := item_name if not item_name.is_empty() else "Mighty Sword"
+			return RadialItemData.create("mighty_sword", ms_name, RadialItemData.ItemType.MELEE, tex, -1, 0.0, 30, 0)
 		"bow":
 			var b_name := item_name if not item_name.is_empty() else "Busur Kayu"
 			return RadialItemData.create("bow", b_name, RadialItemData.ItemType.RANGED, tex, -1, 0.35, 12, 0)
