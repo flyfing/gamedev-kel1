@@ -12,7 +12,7 @@ signal credits_pressed
 
 @export_group("Navigation")
 ## Scene tujuan ketika tombol PLAY ditekan
-@export_file("*.tscn") var play_target_scene: String = "res://scenes/area2.tscn"
+@export_file("*.tscn") var play_target_scene: String = "res://scenes/area1.tscn"
 
 @onready var sign_board: PanelContainer = $CenterContainer/MainVBox/TitleAnchor/SignBoard
 @onready var run_from_label: Label = $CenterContainer/MainVBox/TitleAnchor/SignBoard/MarginContainer/TitleVBox/RunFromLabel

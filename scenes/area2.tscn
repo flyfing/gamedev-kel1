@@ -623,14 +623,25 @@ position_smoothing_speed = 8.0
 
 [node name="Transition" parent="." unique_id=1726766576 instance=ExtResource("8_ug03p")]
 position = Vector2(32, 1344)
-target_scene = "uid://dlr7xcvaphe5t"
+target_scene = "uid://lxp243xm0ow4"
 target_spawn_point = "MasukB"
 
 [node name="CollisionShape2D2" type="CollisionShape2D" parent="Transition" unique_id=1026908290]
 shape = SubResource("RectangleShape2D_mtxcv")
 
+[node name="Transition2" parent="." unique_id=1365615749 instance=ExtResource("8_ug03p")]
+position = Vector2(2376, 1344)
+target_scene = "uid://bjd5gxhlcxl2g"
+target_spawn_point = "MasukA"
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="Transition2" unique_id=1912209235]
+shape = SubResource("RectangleShape2D_mtxcv")
+
 [node name="MasukA" type="Marker2D" parent="." unique_id=1940792651]
 position = Vector2(96, 1344)
+
+[node name="MasukB" type="Marker2D" parent="." unique_id=1968650630]
+position = Vector2(2323, 1241)
 
 [node name="treeFire" parent="." unique_id=474950544 instance=ExtResource("11_mtxcv")]
 position = Vector2(1248, 832)
@@ -657,28 +668,23 @@ position = Vector2(1440, 1216)
 [node name="OrcEnemy3" parent="." unique_id=1205140630 instance=ExtResource("10_314p5")]
 position = Vector2(1792, 1344)
 
-[node name="PickupLantern" parent="." instance=ExtResource("12_pickup")]
+[node name="PickupLantern" parent="." unique_id=1582346423 instance=ExtResource("12_pickup")]
 position = Vector2(1312, 544)
 item_id = "lantern"
 
-[node name="PickupBow" parent="." instance=ExtResource("12_pickup")]
+[node name="PickupBow" parent="." unique_id=1290745736 instance=ExtResource("12_pickup")]
 position = Vector2(1728, 352)
 item_id = "bow"
 
-[node name="PickupHealPotion" parent="." instance=ExtResource("12_pickup")]
+[node name="PickupHealPotion" parent="." unique_id=2142071138 instance=ExtResource("12_pickup")]
 position = Vector2(1792, 320)
-item_id = "heal_potion"
 item_name = "Heal Potion"
-pickup_amount = 1
-max_stack = 10
 
-[node name="PickupBomb" parent="." instance=ExtResource("12_pickup")]
+[node name="PickupBomb" parent="." unique_id=1353407135 instance=ExtResource("12_pickup")]
 position = Vector2(1888, 1344)
 item_id = "bomb"
 
-[node name="PickupSpeedPotion" parent="." instance=ExtResource("12_pickup")]
+[node name="PickupSpeedPotion" parent="." unique_id=704498269 instance=ExtResource("12_pickup")]
 position = Vector2(1856, 1408)
 item_id = "speed_potion"
 item_name = "Speed Potion"
-pickup_amount = 1
-max_stack = 10

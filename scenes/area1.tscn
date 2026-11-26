@@ -1,4 +1,4 @@
-[gd_scene format=4 uid="uid://dlr7xcvaphe5t"]
+[gd_scene format=4 uid="uid://lxp243xm0ow4"]
 
 [ext_resource type="Texture2D" uid="uid://0nto4443mi1v" path="res://assets/images/map/dirt_alpha_32x32_a.png" id="1_s6n0d"]
 [ext_resource type="Texture2D" uid="uid://cdpanotb8vrxv" path="res://assets/images/map/grass_alpha_32x32_a.png" id="2_rl8ph"]
@@ -9,9 +9,7 @@
 [ext_resource type="Texture2D" uid="uid://bcgtdxd5joey4" path="res://assets/images/map/Pine_Tree_evolution.png" id="6_rl8ph"]
 [ext_resource type="Texture2D" uid="uid://dsh0xapllwkhi" path="res://assets/images/map/rock/Rocks_Minerals.png" id="7_t20v4"]
 [ext_resource type="PackedScene" uid="uid://cxhvcxb6vcdn" path="res://scenes/transition.tscn" id="7_u7mts"]
-[ext_resource type="Texture2D" uid="uid://buvcnirjcvi8h" path="res://assets/images/map/tileset_5levels/five_level_tileset_32x32.png" id="8_wnbhc"]
 [ext_resource type="PackedScene" path="res://scenes/orc_enemy.tscn" id="10_314p5"]
-[ext_resource type="PackedScene" uid="uid://c5vxqerf18nm1" path="res://scenes/treeFire.tscn" id="11_mtxcv"]
 [ext_resource type="PackedScene" uid="uid://d1tem2p1ckup3" path="res://scenes/item_pickup.tscn" id="12_pickup"]
 [ext_resource type="Texture2D" uid="uid://buvcnirjcvi8h" path="res://assets/images/map/tileset_5levels/five_level_tileset_32x32.png" id="13_5lvls"]
 
@@ -403,7 +401,6 @@ texture_region_size = Vector2i(32, 32)
 2:4/0 = 0
 2:4/0/physics_layer_0/polygon_0/points = PackedVector2Array(10.514816, 2.2304153, 9.558926, 10.514816, -10.196182, 12.107967, -12.426598, 3.186308)
 
-
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_5lvls"]
 texture = ExtResource("13_5lvls")
 texture_region_size = Vector2i(32, 32)
@@ -491,7 +488,7 @@ sources/8 = SubResource("TileSetAtlasSource_314p5")
 sources/9 = SubResource("TileSetAtlasSource_5lvls")
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_gk45v"]
-texture = ExtResource("8_wnbhc")
+texture = ExtResource("13_5lvls")
 0:0/0 = 0
 1:0/0 = 0
 2:0/0 = 0
@@ -1387,24 +1384,19 @@ position = Vector2(1760, 864)
 [node name="OrcEnemy2" parent="." unique_id=1305140602 instance=ExtResource("10_314p5")]
 position = Vector2(2336, 1088)
 
-[node name="PickupSword" parent="." instance=ExtResource("12_pickup")]
+[node name="PickupSword" parent="." unique_id=35918953 instance=ExtResource("12_pickup")]
 position = Vector2(448, 1280)
 item_id = "sword"
 
-[node name="PickupHealPotion" parent="." instance=ExtResource("12_pickup")]
+[node name="PickupHealPotion" parent="." unique_id=1903719061 instance=ExtResource("12_pickup")]
 position = Vector2(512, 1216)
-item_id = "heal_potion"
 item_name = "Heal Potion"
-pickup_amount = 1
-max_stack = 10
 
-[node name="PickupSpeedPotion" parent="." instance=ExtResource("12_pickup")]
+[node name="PickupSpeedPotion" parent="." unique_id=71934791 instance=ExtResource("12_pickup")]
 position = Vector2(1472, 576)
 item_id = "speed_potion"
 item_name = "Speed Potion"
-pickup_amount = 1
-max_stack = 10
 
-[node name="PickupLantern" parent="." instance=ExtResource("12_pickup")]
+[node name="PickupLantern" parent="." unique_id=244451667 instance=ExtResource("12_pickup")]
 position = Vector2(2592, 800)
 item_id = "lantern"

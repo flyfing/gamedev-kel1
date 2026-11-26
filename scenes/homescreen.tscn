@@ -4,9 +4,9 @@
 [ext_resource type="Texture2D" uid="uid://dx1lkg4lb8qv0" path="res://assets/images/ui/play_icon.png" id="2_play"]
 [ext_resource type="Texture2D" uid="uid://bchvwdv18qg0q" path="res://assets/images/ui/gear_icon.png" id="3_gear"]
 [ext_resource type="Texture2D" uid="uid://ccmbrfw3w63i3" path="res://assets/images/ui/homescreen_forest_bg.jpg" id="4_forest_bg"]
-[ext_resource type="PackedScene" uid="uid://bkq4r8p2w7m1z" path="res://scenes/settings_menu.tscn" id="5_settings"]
-[ext_resource type="Texture2D" path="res://assets/images/ui/quit_icon.png" id="6_quit"]
-[ext_resource type="PackedScene" path="res://scenes/credits_menu.tscn" id="7_credits"]
+[ext_resource type="PackedScene" uid="uid://bkq4r8p2w7m10" path="res://scenes/settings_menu.tscn" id="5_settings"]
+[ext_resource type="Texture2D" uid="uid://32mx7migw8vv" path="res://assets/images/ui/quit_icon.png" id="6_quit"]
+[ext_resource type="PackedScene" uid="uid://ddvdplj3cp832" path="res://scenes/credits_menu.tscn" id="7_credits"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_signboard"]
 bg_color = Color(0.352941, 0.196078, 0.0980392, 1)
@@ -62,6 +62,18 @@ shadow_color = Color(0, 0, 0, 0.28)
 shadow_size = 6
 shadow_offset = Vector2(0, 4)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_play_pressed"]
+bg_color = Color(0.831373, 0.313726, 0.0431373, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 5
+border_color = Color(0.117647, 0.0666667, 0.0352941, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_play_hover"]
 bg_color = Color(1, 0.494118, 0.180392, 1)
 border_width_left = 4
@@ -76,18 +88,6 @@ corner_radius_bottom_left = 16
 shadow_color = Color(0, 0, 0, 0.35)
 shadow_size = 8
 shadow_offset = Vector2(0, 5)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_play_pressed"]
-bg_color = Color(0.831373, 0.313726, 0.0431373, 1)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 5
-border_color = Color(0.117647, 0.0666667, 0.0352941, 1)
-corner_radius_top_left = 16
-corner_radius_top_right = 16
-corner_radius_bottom_right = 16
-corner_radius_bottom_left = 16
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_focus"]
 
@@ -113,6 +113,18 @@ shadow_color = Color(0, 0, 0, 0.28)
 shadow_size = 6
 shadow_offset = Vector2(0, 4)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_set_pressed"]
+bg_color = Color(0.560784, 0.376471, 0.231373, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 5
+border_color = Color(0.117647, 0.0666667, 0.0352941, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_set_hover"]
 bg_color = Color(0.788235, 0.568627, 0.392157, 1)
 border_width_left = 4
@@ -127,18 +139,6 @@ corner_radius_bottom_left = 16
 shadow_color = Color(0, 0, 0, 0.35)
 shadow_size = 8
 shadow_offset = Vector2(0, 5)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_set_pressed"]
-bg_color = Color(0.560784, 0.376471, 0.231373, 1)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 5
-border_color = Color(0.117647, 0.0666667, 0.0352941, 1)
-corner_radius_top_left = 16
-corner_radius_top_right = 16
-corner_radius_bottom_right = 16
-corner_radius_bottom_left = 16
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_quit_normal"]
 bg_color = Color(0.760784, 0.219608, 0.219608, 1)
@@ -155,6 +155,18 @@ shadow_color = Color(0, 0, 0, 0.28)
 shadow_size = 6
 shadow_offset = Vector2(0, 4)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_quit_pressed"]
+bg_color = Color(0.596078, 0.14902, 0.14902, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 5
+border_color = Color(0.117647, 0.0666667, 0.0352941, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_quit_hover"]
 bg_color = Color(0.862745, 0.294118, 0.294118, 1)
 border_width_left = 4
@@ -169,18 +181,6 @@ corner_radius_bottom_left = 16
 shadow_color = Color(0, 0, 0, 0.35)
 shadow_size = 8
 shadow_offset = Vector2(0, 5)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_quit_pressed"]
-bg_color = Color(0.596078, 0.14902, 0.14902, 1)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 5
-border_color = Color(0.117647, 0.0666667, 0.0352941, 1)
-corner_radius_top_left = 16
-corner_radius_top_right = 16
-corner_radius_bottom_right = 16
-corner_radius_bottom_left = 16
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cred_normal"]
 bg_color = Color(0.247059, 0.447059, 0.52549, 1)
@@ -197,6 +197,18 @@ shadow_color = Color(0, 0, 0, 0.25)
 shadow_size = 5
 shadow_offset = Vector2(0, 3)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cred_pressed"]
+bg_color = Color(0.180392, 0.337255, 0.407843, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 4
+border_color = Color(0.117647, 0.0666667, 0.0352941, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cred_hover"]
 bg_color = Color(0.317647, 0.541176, 0.627451, 1)
 border_width_left = 3
@@ -211,18 +223,6 @@ corner_radius_bottom_left = 12
 shadow_color = Color(0, 0, 0, 0.32)
 shadow_size = 6
 shadow_offset = Vector2(0, 4)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cred_pressed"]
-bg_color = Color(0.180392, 0.337255, 0.407843, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 4
-border_color = Color(0.117647, 0.0666667, 0.0352941, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
 
 [node name="Homescreen" type="Control" unique_id=1334288169]
 layout_mode = 3
@@ -473,7 +473,7 @@ theme_override_font_sizes/font_size = 24
 text = "SETTING"
 vertical_alignment = 1
 
-[node name="QuitButton" type="Button" parent="CenterContainer/MainVBox/ButtonsVBox"]
+[node name="QuitButton" type="Button" parent="CenterContainer/MainVBox/ButtonsVBox" unique_id=632595523]
 custom_minimum_size = Vector2(340, 64)
 layout_mode = 2
 size_flags_horizontal = 4
@@ -482,7 +482,7 @@ theme_override_styles/pressed = SubResource("StyleBoxFlat_quit_pressed")
 theme_override_styles/hover = SubResource("StyleBoxFlat_quit_hover")
 theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
 
-[node name="TopHighlight" type="Panel" parent="CenterContainer/MainVBox/ButtonsVBox/QuitButton"]
+[node name="TopHighlight" type="Panel" parent="CenterContainer/MainVBox/ButtonsVBox/QuitButton" unique_id=1630384048]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
@@ -494,7 +494,7 @@ grow_horizontal = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_btn_shine")
 
-[node name="HBoxContainer" type="HBoxContainer" parent="CenterContainer/MainVBox/ButtonsVBox/QuitButton"]
+[node name="HBoxContainer" type="HBoxContainer" parent="CenterContainer/MainVBox/ButtonsVBox/QuitButton" unique_id=1935548046]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -506,7 +506,7 @@ mouse_filter = 2
 theme_override_constants/separation = 10
 alignment = 1
 
-[node name="QuitIcon" type="TextureRect" parent="CenterContainer/MainVBox/ButtonsVBox/QuitButton/HBoxContainer"]
+[node name="QuitIcon" type="TextureRect" parent="CenterContainer/MainVBox/ButtonsVBox/QuitButton/HBoxContainer" unique_id=1387558530]
 custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
 size_flags_vertical = 4
@@ -515,7 +515,7 @@ texture = ExtResource("6_quit")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="QuitLabel" type="Label" parent="CenterContainer/MainVBox/ButtonsVBox/QuitButton/HBoxContainer"]
+[node name="QuitLabel" type="Label" parent="CenterContainer/MainVBox/ButtonsVBox/QuitButton/HBoxContainer" unique_id=350841472]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_shadow_color = Color(0.117647, 0.0666667, 0.0352941, 0.85)
@@ -526,7 +526,7 @@ theme_override_font_sizes/font_size = 24
 text = "QUIT"
 vertical_alignment = 1
 
-[node name="CreditsButton" type="Button" parent="."]
+[node name="CreditsButton" type="Button" parent="." unique_id=1560546100]
 custom_minimum_size = Vector2(130, 44)
 layout_mode = 1
 anchors_preset = 3
@@ -545,7 +545,7 @@ theme_override_styles/pressed = SubResource("StyleBoxFlat_cred_pressed")
 theme_override_styles/hover = SubResource("StyleBoxFlat_cred_hover")
 theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
 
-[node name="TopHighlight" type="Panel" parent="CreditsButton"]
+[node name="TopHighlight" type="Panel" parent="CreditsButton" unique_id=1789614418]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
@@ -557,7 +557,7 @@ grow_horizontal = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_btn_shine")
 
-[node name="CreditsLabel" type="Label" parent="CreditsButton"]
+[node name="CreditsLabel" type="Label" parent="CreditsButton" unique_id=1940398947]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -575,10 +575,10 @@ text = "CREDITS"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="SettingsMenu" parent="." instance=ExtResource("5_settings")]
+[node name="SettingsMenu" parent="." unique_id=176275737 instance=ExtResource("5_settings")]
 visible = false
 layout_mode = 1
 
-[node name="CreditsMenu" parent="." instance=ExtResource("7_credits")]
+[node name="CreditsMenu" parent="." unique_id=1941604079 instance=ExtResource("7_credits")]
 visible = false
 layout_mode = 1

@@ -1232,15 +1232,27 @@ tile_set = SubResource("TileSet_q6sp3")
 
 [node name="Transition" parent="." unique_id=1204737860 instance=ExtResource("10_2f7u6")]
 position = Vector2(2974, 1376)
-target_scene = "uid://cxc6575oo0opw"
+target_scene = "uid://bnkmjqmyliinw"
 target_spawn_point = "MasukA"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Transition" unique_id=1575452239]
 position = Vector2(0, 99)
 shape = SubResource("RectangleShape2D_v8rb0")
 
+[node name="Transition2" parent="." unique_id=1365615749 instance=ExtResource("10_2f7u6")]
+position = Vector2(270, 384)
+target_scene = "uid://cxc6575oo0opw"
+target_spawn_point = "MasukB"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Transition2" unique_id=652415898]
+position = Vector2(0, 99)
+shape = SubResource("RectangleShape2D_v8rb0")
+
 [node name="MasukB" type="Marker2D" parent="." unique_id=971188393]
 position = Vector2(2933, 1377)
+
+[node name="MasukA" type="Marker2D" parent="." unique_id=488995704]
+position = Vector2(337, 479)
 
 [node name="OrcEnemy1" parent="." unique_id=1305140601 instance=ExtResource("11_vlyl7")]
 position = Vector2(1888, 1312)
