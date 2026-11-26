@@ -131,6 +131,8 @@ func _connect_signals() -> void:
 			player.white_light_activated.connect(_on_player_white_light_activated)
 		if not player.white_light_ended.is_connected(_on_player_white_light_ended):
 			player.white_light_ended.connect(_on_player_white_light_ended)
+		if not player.died.is_connected(_on_player_died):
+			player.died.connect(_on_player_died)
 
 func _on_activation_area_body_entered(body: Node2D) -> void:
 	if _intro_started or _fight_active or _boss_is_dead:
@@ -269,6 +271,11 @@ func _on_player_white_light_activated(_duration: float) -> void:
 func _on_player_white_light_ended() -> void:
 	if _white_light_label:
 		_white_light_label.visible = false
+
+func _on_player_died() -> void:
+	_fight_active = false
+	_stop_boss_battle_theme()
+	_stop_arena_item_spawner()
 
 func _on_boss_died() -> void:
 	_boss_is_dead = true

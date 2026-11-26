@@ -12,7 +12,13 @@ signal credits_pressed
 
 @export_group("Navigation")
 ## Scene tujuan ketika tombol PLAY ditekan
-@export_file("*.tscn") var play_target_scene: String = "res://scenes/boss_fight.tscn"
+@export_file("*.tscn") var play_target_scene: String = "res://scenes/area1.tscn"
+
+@export_group("Audio")
+## Musik background untuk Main Menu (otomatis loop)
+@export_file("*.mp3", "*.wav", "*.ogg") var bgm_path: String = "res://assets/sounds/main_menu_bgm.mp3"
+## Volume musik background Main Menu (dB)
+@export var bgm_volume_db: float = -6.0
 
 @onready var sign_board: PanelContainer = $CenterContainer/MainVBox/TitleAnchor/SignBoard
 @onready var run_from_label: Label = $CenterContainer/MainVBox/TitleAnchor/SignBoard/MarginContainer/TitleVBox/RunFromLabel
@@ -39,9 +45,13 @@ var _button_tweens: Dictionary = {}
 var _float_time: float = 0.0
 var _sign_base_y: float = 0.0
 var _sign_base_captured: bool = false
+var _bgm_player: AudioStreamPlayer = null
+var _bgm_tween: Tween = null
+var _is_starting_game: bool = false
 
 func _ready() -> void:
 	_setup_fonts()
+	_start_main_menu_bgm()
 	
 	call_deferred("_sync_pivots")
 	resized.connect(_sync_pivots)
@@ -149,7 +159,73 @@ func _animate_icon(icon: TextureRect, hovered: bool, rotate_on_hover: bool) -> v
 		if rotate_on_hover:
 			tween.tween_property(icon, "rotation", 0.0, 0.25)
 
+func _exit_tree() -> void:
+	if _bgm_tween and _bgm_tween.is_valid():
+		_bgm_tween.kill()
+	if _bgm_player and is_instance_valid(_bgm_player):
+		_bgm_player.stop()
+
+func _start_main_menu_bgm() -> void:
+	if bgm_path.strip_edges().is_empty():
+		return
+	var stream := _load_bgm_stream(bgm_path)
+	if stream == null:
+		return
+	_bgm_player = get_node_or_null("MainMenuBgmPlayer") as AudioStreamPlayer
+	if not _bgm_player:
+		_bgm_player = AudioStreamPlayer.new()
+		_bgm_player.name = "MainMenuBgmPlayer"
+		add_child(_bgm_player)
+	_bgm_player.stream = stream
+	_bgm_player.volume_db = -24.0
+	if not _bgm_player.finished.is_connected(_on_bgm_finished):
+		_bgm_player.finished.connect(_on_bgm_finished)
+	_bgm_player.play()
+	if _bgm_tween and _bgm_tween.is_valid():
+		_bgm_tween.kill()
+	_bgm_tween = create_tween()
+	_bgm_tween.tween_property(_bgm_player, "volume_db", bgm_volume_db, 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+func _load_bgm_stream(path: String) -> AudioStream:
+	if ResourceLoader.exists(path):
+		var loaded := load(path) as AudioStream
+		if loaded:
+			if loaded is AudioStreamMP3:
+				(loaded as AudioStreamMP3).loop = true
+			return loaded
+	if FileAccess.file_exists(path):
+		var bytes := FileAccess.get_file_as_bytes(path)
+		if bytes.size() > 0:
+			var mp3 := AudioStreamMP3.new()
+			mp3.data = bytes
+			mp3.loop = true
+			return mp3
+	return null
+
+func _on_bgm_finished() -> void:
+	if not _is_starting_game and is_inside_tree() and _bgm_player and is_instance_valid(_bgm_player):
+		_bgm_player.play()
+
+func _fade_out_bgm(duration: float = 0.32) -> void:
+	if not _bgm_player or not is_instance_valid(_bgm_player) or not _bgm_player.playing:
+		return
+	if _bgm_tween and _bgm_tween.is_valid():
+		_bgm_tween.kill()
+	_bgm_tween = create_tween()
+	_bgm_tween.tween_property(_bgm_player, "volume_db", -40.0, duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_bgm_tween.tween_callback(func() -> void:
+		if is_instance_valid(_bgm_player):
+			_bgm_player.stop()
+	)
+
 func _on_play_pressed() -> void:
+	if _is_starting_game:
+		return
+	_is_starting_game = true
+	_fade_out_bgm(0.32)
+	var ui_sound := get_node_or_null("/root/UISound")
+	if ui_sound and ui_sound.has_method("play_play_button"):
+		ui_sound.call("play_play_button")
 	play_pressed.emit()
 	if play_button:
 		play_button.disabled = true
@@ -162,8 +238,15 @@ func _on_play_pressed() -> void:
 	
 	var scene_manager := get_node_or_null("/root/SceneManager")
 	if scene_manager and scene_manager.has_method("change_scene"):
-		scene_manager.change_scene(play_target_scene, Vector2.ZERO, "", true, 0.35)
+		scene_manager.change_scene(play_target_scene, Vector2.ZERO, "", true, 0.35, true)
 	elif is_inside_tree() and get_tree():
+		var map_mgr := get_node_or_null("/root/MapStateManager")
+		if map_mgr and map_mgr.has_method("reset_all_states"):
+			map_mgr.reset_all_states()
+		var score_mgr := get_node_or_null("/root/ScoreManager")
+		if score_mgr and score_mgr.has_method("reset_score"):
+			score_mgr.reset_score()
+		get_tree().paused = false
 		get_tree().change_scene_to_file(play_target_scene)
 
 func _on_settings_pressed() -> void:

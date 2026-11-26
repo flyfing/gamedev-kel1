@@ -57,6 +57,7 @@ var _white_light_tween: Tween = null
 const SFX_PLAYER_PUNCH := preload("res://assets/sounds/player_punch.wav")
 const SFX_PLAYER_HURT := preload("res://assets/sounds/player_hurt.wav")
 const SFX_COLLECT_ITEM := preload("res://assets/sounds/collect_item.wav")
+const SFX_PLAYER_DEATH_PATH := "res://assets/sounds/player_death.mp3"
 
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var attack_area: Area2D = get_node_or_null("AttackArea")
@@ -66,6 +67,8 @@ const SFX_COLLECT_ITEM := preload("res://assets/sounds/collect_item.wav")
 var _sfx_punch: AudioStreamPlayer = null
 var _sfx_hurt: AudioStreamPlayer = null
 var _sfx_collect_item: AudioStreamPlayer = null
+var _sfx_death: AudioStreamPlayer = null
+var _is_dead: bool = false
 
 var last_direction: Vector2 = Vector2.DOWN
 var can_attack: bool = true
@@ -103,6 +106,25 @@ func _setup_sfx() -> void:
 	_sfx_punch = _ensure_sfx_player("PunchSfx", SFX_PLAYER_PUNCH)
 	_sfx_hurt = _ensure_sfx_player("HurtSfx", SFX_PLAYER_HURT)
 	_sfx_collect_item = _ensure_sfx_player("CollectItemSfx", SFX_COLLECT_ITEM)
+	_sfx_death = _ensure_sfx_player("DeathSfx", _load_death_sfx_stream())
+	if _sfx_death:
+		_sfx_death.process_mode = Node.PROCESS_MODE_ALWAYS
+
+func _load_death_sfx_stream() -> AudioStream:
+	if ResourceLoader.exists(SFX_PLAYER_DEATH_PATH):
+		var loaded := load(SFX_PLAYER_DEATH_PATH) as AudioStream
+		if loaded:
+			if loaded is AudioStreamMP3:
+				(loaded as AudioStreamMP3).loop = false
+			return loaded
+	if FileAccess.file_exists(SFX_PLAYER_DEATH_PATH):
+		var bytes := FileAccess.get_file_as_bytes(SFX_PLAYER_DEATH_PATH)
+		if bytes.size() > 0:
+			var mp3 := AudioStreamMP3.new()
+			mp3.data = bytes
+			mp3.loop = false
+			return mp3
+	return null
 
 func _ensure_sfx_player(node_name: String, stream: AudioStream) -> AudioStreamPlayer:
 	var sfx := get_node_or_null(node_name) as AudioStreamPlayer
@@ -517,8 +539,21 @@ func take_damage(amount: int) -> void:
 			is_invulnerable = false
 
 func die() -> void:
+	if _is_dead:
+		return
+	_is_dead = true
 	print("[Player] Player mati!")
 	velocity = Vector2.ZERO
+	if _sfx_hurt and _sfx_hurt.playing:
+		_sfx_hurt.stop()
+	if not _sfx_death:
+		_sfx_death = _ensure_sfx_player("DeathSfx", _load_death_sfx_stream())
+	if _sfx_death:
+		_sfx_death.process_mode = Node.PROCESS_MODE_ALWAYS
+		if _sfx_death.stream == null:
+			_sfx_death.stream = _load_death_sfx_stream()
+		if _sfx_death.stream != null:
+			_sfx_death.play()
 	if _burn_tween and _burn_tween.is_valid():
 		_burn_tween.kill()
 	is_burned = false

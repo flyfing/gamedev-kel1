@@ -1,11 +1,344 @@
 [gd_scene format=3 uid="uid://b0pausemenu01"]
 
 [ext_resource type="Script" path="res://script/pause_menu.gd" id="1_pause"]
+[ext_resource type="Texture2D" uid="uid://dx1lkg4lb8qv0" path="res://assets/images/ui/play_icon.png" id="2_play"]
+[ext_resource type="Texture2D" uid="uid://32mx7migw8vv" path="res://assets/images/ui/quit_icon.png" id="3_quit"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_focus"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud_normal"]
+bg_color = Color(0.352941, 0.196078, 0.0980392, 0.96)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 6
+border_color = Color(0.117647, 0.0666667, 0.0352941, 1)
+corner_radius_top_left = 13
+corner_radius_top_right = 13
+corner_radius_bottom_right = 13
+corner_radius_bottom_left = 13
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_size = 6
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud_hover"]
+bg_color = Color(0.494118, 0.286275, 0.145098, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 6
+border_color = Color(0.117647, 0.0666667, 0.0352941, 1)
+corner_radius_top_left = 13
+corner_radius_top_right = 13
+corner_radius_bottom_right = 13
+corner_radius_bottom_left = 13
+shadow_color = Color(0, 0, 0, 0.42)
+shadow_size = 8
+shadow_offset = Vector2(0, 4)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud_pressed"]
+bg_color = Color(0.258824, 0.141176, 0.0666667, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 4
+border_color = Color(0.117647, 0.0666667, 0.0352941, 1)
+corner_radius_top_left = 13
+corner_radius_top_right = 13
+corner_radius_bottom_right = 13
+corner_radius_bottom_left = 13
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.352941, 0.196078, 0.0980392, 1)
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 11
+border_color = Color(0.117647, 0.0666667, 0.0352941, 1)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
+shadow_color = Color(0, 0, 0, 0.5)
+shadow_size = 18
+shadow_offset = Vector2(0, 8)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_inner_trim"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.560784, 0.34902, 0.196078, 0.48)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rivet"]
+bg_color = Color(0.87451, 0.815686, 0.686275, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.117647, 0.0666667, 0.0352941, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_inner_card"]
+content_margin_left = 18.0
+content_margin_top = 18.0
+content_margin_right = 18.0
+content_margin_bottom = 18.0
+bg_color = Color(0.239216, 0.129412, 0.0627451, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.117647, 0.0666667, 0.0352941, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_resume_normal"]
+bg_color = Color(0.956863, 0.403922, 0.0862745, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 8
+border_color = Color(0.117647, 0.0666667, 0.0352941, 1)
+corner_radius_top_left = 15
+corner_radius_top_right = 15
+corner_radius_bottom_right = 15
+corner_radius_bottom_left = 15
+shadow_color = Color(0, 0, 0, 0.28)
+shadow_size = 6
+shadow_offset = Vector2(0, 4)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_resume_hover"]
+bg_color = Color(1, 0.494118, 0.180392, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 8
+border_color = Color(0.117647, 0.0666667, 0.0352941, 1)
+corner_radius_top_left = 15
+corner_radius_top_right = 15
+corner_radius_bottom_right = 15
+corner_radius_bottom_left = 15
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_size = 8
+shadow_offset = Vector2(0, 5)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_resume_pressed"]
+bg_color = Color(0.831373, 0.313726, 0.0431373, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 5
+border_color = Color(0.117647, 0.0666667, 0.0352941, 1)
+corner_radius_top_left = 15
+corner_radius_top_right = 15
+corner_radius_bottom_right = 15
+corner_radius_bottom_left = 15
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_restart_normal"]
+bg_color = Color(0.701961, 0.490196, 0.321569, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 8
+border_color = Color(0.117647, 0.0666667, 0.0352941, 1)
+corner_radius_top_left = 15
+corner_radius_top_right = 15
+corner_radius_bottom_right = 15
+corner_radius_bottom_left = 15
+shadow_color = Color(0, 0, 0, 0.28)
+shadow_size = 6
+shadow_offset = Vector2(0, 4)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_restart_hover"]
+bg_color = Color(0.788235, 0.568627, 0.392157, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 8
+border_color = Color(0.117647, 0.0666667, 0.0352941, 1)
+corner_radius_top_left = 15
+corner_radius_top_right = 15
+corner_radius_bottom_right = 15
+corner_radius_bottom_left = 15
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_size = 8
+shadow_offset = Vector2(0, 5)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_restart_pressed"]
+bg_color = Color(0.560784, 0.376471, 0.231373, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 5
+border_color = Color(0.117647, 0.0666667, 0.0352941, 1)
+corner_radius_top_left = 15
+corner_radius_top_right = 15
+corner_radius_bottom_right = 15
+corner_radius_bottom_left = 15
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_menu_normal"]
+bg_color = Color(0.760784, 0.219608, 0.219608, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 8
+border_color = Color(0.117647, 0.0666667, 0.0352941, 1)
+corner_radius_top_left = 15
+corner_radius_top_right = 15
+corner_radius_bottom_right = 15
+corner_radius_bottom_left = 15
+shadow_color = Color(0, 0, 0, 0.28)
+shadow_size = 6
+shadow_offset = Vector2(0, 4)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_menu_hover"]
+bg_color = Color(0.862745, 0.294118, 0.294118, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 8
+border_color = Color(0.117647, 0.0666667, 0.0352941, 1)
+corner_radius_top_left = 15
+corner_radius_top_right = 15
+corner_radius_bottom_right = 15
+corner_radius_bottom_left = 15
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_size = 8
+shadow_offset = Vector2(0, 5)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_menu_pressed"]
+bg_color = Color(0.596078, 0.14902, 0.14902, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 5
+border_color = Color(0.117647, 0.0666667, 0.0352941, 1)
+corner_radius_top_left = 15
+corner_radius_top_right = 15
+corner_radius_bottom_right = 15
+corner_radius_bottom_left = 15
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_shine"]
+bg_color = Color(1, 1, 1, 0.16)
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_focus_ring"]
+draw_center = false
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.878431, 0.321569, 0.95)
+corner_radius_top_left = 15
+corner_radius_top_right = 15
+corner_radius_bottom_right = 15
+corner_radius_bottom_left = 15
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hint_pill"]
+content_margin_left = 14.0
+content_margin_top = 7.0
+content_margin_right = 14.0
+content_margin_bottom = 7.0
+bg_color = Color(0.168627, 0.0862745, 0.0392157, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.117647, 0.0666667, 0.0352941, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
 
 [node name="PauseMenu" type="CanvasLayer"]
 process_mode = 3
 layer = 100
 script = ExtResource("1_pause")
+
+[node name="HudLayer" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HudMenuButton" type="Button" parent="HudLayer"]
+custom_minimum_size = Vector2(124, 46)
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -144.0
+offset_top = -64.0
+offset_right = -20.0
+offset_bottom = -18.0
+grow_horizontal = 0
+grow_vertical = 0
+focus_mode = 0
+tooltip_text = "Menu / Pause (ESC)"
+theme_override_styles/normal = SubResource("StyleBoxFlat_hud_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_hud_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hud_hover")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
+
+[node name="TopHighlight" type="Panel" parent="HudLayer/HudMenuButton"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 4.0
+offset_top = 3.0
+offset_right = -4.0
+offset_bottom = 16.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_btn_shine")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="HudLayer/HudMenuButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -3.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="MenuBarsIcon" type="Control" parent="HudLayer/HudMenuButton/HBoxContainer"]
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="MenuButtonLabel" type="Label" parent="HudLayer/HudMenuButton/HBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.960784, 0.878431, 1)
+theme_override_colors/font_shadow_color = Color(0.117647, 0.0666667, 0.0352941, 0.9)
+theme_override_colors/font_outline_color = Color(0.117647, 0.0666667, 0.0352941, 1)
+theme_override_constants/shadow_offset_y = 2
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 17
+text = "MENU"
+vertical_alignment = 1
 
 [node name="MenuContainer" type="Control" parent="."]
 visible = false
@@ -16,15 +349,14 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="ColorRect" type="ColorRect" parent="MenuContainer"]
+[node name="DimOverlay" type="ColorRect" parent="MenuContainer"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 2
-color = Color(0, 0, 0, 0.4)
+color = Color(0.0509804, 0.0313726, 0.0196078, 0.68)
 
 [node name="CenterContainer" type="CenterContainer" parent="MenuContainer"]
 layout_mode = 1
@@ -34,35 +366,323 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="MenuContainer/CenterContainer"]
+[node name="PausePanel" type="PanelContainer" parent="MenuContainer/CenterContainer"]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="InnerTrim" type="Panel" parent="MenuContainer/CenterContainer/PausePanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_inner_trim")
+
+[node name="RivetsOverlay" type="Control" parent="MenuContainer/CenterContainer/PausePanel"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="RivetTL" type="Panel" parent="MenuContainer/CenterContainer/PausePanel/RivetsOverlay"]
+layout_mode = 1
+offset_left = 12.0
+offset_top = 12.0
+offset_right = 24.0
+offset_bottom = 24.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_rivet")
+
+[node name="RivetTR" type="Panel" parent="MenuContainer/CenterContainer/PausePanel/RivetsOverlay"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -24.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = 24.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_rivet")
+
+[node name="RivetBL" type="Panel" parent="MenuContainer/CenterContainer/PausePanel/RivetsOverlay"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = -24.0
+offset_right = 24.0
+offset_bottom = -12.0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_rivet")
+
+[node name="RivetBR" type="Panel" parent="MenuContainer/CenterContainer/PausePanel/RivetsOverlay"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -24.0
+offset_top = -24.0
+offset_right = -12.0
+offset_bottom = -12.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_rivet")
+
+[node name="MarginContainer" type="MarginContainer" parent="MenuContainer/CenterContainer/PausePanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 26
+
+[node name="MainVBox" type="VBoxContainer" parent="MenuContainer/CenterContainer/PausePanel/MarginContainer"]
 layout_mode = 2
 theme_override_constants/separation = 16
 alignment = 1
 
-[node name="TitleLabel" type="Label" parent="MenuContainer/CenterContainer/VBoxContainer"]
+[node name="HeaderVBox" type="VBoxContainer" parent="MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 28
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="HeaderRow" type="HBoxContainer" parent="MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox/HeaderVBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="PauseBadgeIcon" type="Control" parent="MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox/HeaderVBox/HeaderRow"]
+custom_minimum_size = Vector2(26, 26)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="TitleLabel" type="Label" parent="MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox/HeaderVBox/HeaderRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.941176, 0.8, 1)
+theme_override_colors/font_shadow_color = Color(0.117647, 0.0666667, 0.0352941, 0.9)
+theme_override_colors/font_outline_color = Color(0.117647, 0.0666667, 0.0352941, 1)
+theme_override_constants/shadow_offset_y = 3
+theme_override_constants/outline_size = 9
+theme_override_font_sizes/font_size = 34
 text = "PAUSED"
+vertical_alignment = 1
+
+[node name="SubtitleLabel" type="Label" parent="MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox/HeaderVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.843137, 0.74902, 0.631373, 1)
+theme_override_font_sizes/font_size = 13
+text = "Permainan Dijeda"
 horizontal_alignment = 1
 
-[node name="ControlSpacer" type="Control" parent="MenuContainer/CenterContainer/VBoxContainer"]
-custom_minimum_size = Vector2(0, 8)
+[node name="InnerCard" type="PanelContainer" parent="MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox"]
 layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_inner_card")
 
-[node name="ResumeButton" type="Button" parent="MenuContainer/CenterContainer/VBoxContainer"]
+[node name="ButtonsVBox" type="VBoxContainer" parent="MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox/InnerCard"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "Resume"
-flat = true
+theme_override_constants/separation = 14
+alignment = 1
 
-[node name="SettingsButton" type="Button" parent="MenuContainer/CenterContainer/VBoxContainer"]
+[node name="ResumeButton" type="Button" parent="MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox/InnerCard/ButtonsVBox"]
+custom_minimum_size = Vector2(300, 56)
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "Settings"
-flat = true
+size_flags_horizontal = 4
+theme_override_styles/normal = SubResource("StyleBoxFlat_resume_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_resume_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_resume_hover")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
 
-[node name="QuitButton" type="Button" parent="MenuContainer/CenterContainer/VBoxContainer"]
+[node name="TopHighlight" type="Panel" parent="MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox/InnerCard/ButtonsVBox/ResumeButton"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 5.0
+offset_top = 4.0
+offset_right = -5.0
+offset_bottom = 22.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_btn_shine")
+
+[node name="FocusOutline" type="Panel" parent="MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox/InnerCard/ButtonsVBox/ResumeButton"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_focus_ring")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox/InnerCard/ButtonsVBox/ResumeButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="ResumeIcon" type="TextureRect" parent="MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox/InnerCard/ButtonsVBox/ResumeButton/HBoxContainer"]
+custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "Quit"
-flat = true
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("2_play")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ResumeLabel" type="Label" parent="MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox/InnerCard/ButtonsVBox/ResumeButton/HBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0.117647, 0.0666667, 0.0352941, 0.85)
+theme_override_colors/font_outline_color = Color(0.117647, 0.0666667, 0.0352941, 1)
+theme_override_constants/shadow_offset_y = 2
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 22
+text = "RESUME"
+vertical_alignment = 1
+
+[node name="RestartButton" type="Button" parent="MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox/InnerCard/ButtonsVBox"]
+custom_minimum_size = Vector2(300, 56)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/normal = SubResource("StyleBoxFlat_restart_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_restart_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_restart_hover")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
+
+[node name="TopHighlight" type="Panel" parent="MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox/InnerCard/ButtonsVBox/RestartButton"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 5.0
+offset_top = 4.0
+offset_right = -5.0
+offset_bottom = 22.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_btn_shine")
+
+[node name="FocusOutline" type="Panel" parent="MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox/InnerCard/ButtonsVBox/RestartButton"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_focus_ring")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox/InnerCard/ButtonsVBox/RestartButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="RestartIcon" type="Control" parent="MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox/InnerCard/ButtonsVBox/RestartButton/HBoxContainer"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="RestartLabel" type="Label" parent="MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox/InnerCard/ButtonsVBox/RestartButton/HBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0.117647, 0.0666667, 0.0352941, 0.85)
+theme_override_colors/font_outline_color = Color(0.117647, 0.0666667, 0.0352941, 1)
+theme_override_constants/shadow_offset_y = 2
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 22
+text = "RESTART"
+vertical_alignment = 1
+
+[node name="MenuButton" type="Button" parent="MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox/InnerCard/ButtonsVBox"]
+custom_minimum_size = Vector2(300, 56)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/normal = SubResource("StyleBoxFlat_menu_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_menu_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_menu_hover")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
+
+[node name="TopHighlight" type="Panel" parent="MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox/InnerCard/ButtonsVBox/MenuButton"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 5.0
+offset_top = 4.0
+offset_right = -5.0
+offset_bottom = 22.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_btn_shine")
+
+[node name="FocusOutline" type="Panel" parent="MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox/InnerCard/ButtonsVBox/MenuButton"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_focus_ring")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox/InnerCard/ButtonsVBox/MenuButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="MenuIcon" type="TextureRect" parent="MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox/InnerCard/ButtonsVBox/MenuButton/HBoxContainer"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("3_quit")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="MenuLabel" type="Label" parent="MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox/InnerCard/ButtonsVBox/MenuButton/HBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0.117647, 0.0666667, 0.0352941, 0.85)
+theme_override_colors/font_outline_color = Color(0.117647, 0.0666667, 0.0352941, 1)
+theme_override_constants/shadow_offset_y = 2
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 22
+text = "MENU"
+vertical_alignment = 1
+
+[node name="HintPill" type="PanelContainer" parent="MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hint_pill")
+
+[node name="HintLabel" type="Label" parent="MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox/HintPill"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.862745, 0.772549, 0.65098, 1)
+theme_override_font_sizes/font_size = 11
+text = "ESC: Lanjut   •   W/S: Pilih   •   Enter: OK"
+horizontal_alignment = 1
+vertical_alignment = 1

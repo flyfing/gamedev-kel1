@@ -564,6 +564,9 @@ sources/9 = SubResource("TileSetAtlasSource_5lvls")
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_mtxcv"]
 size = Vector2(32, 478)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_exit_area5"]
+size = Vector2(32, 192)
+
 [node name="Area5" type="Node2D" unique_id=1842508065]
 y_sort_enabled = true
 
@@ -629,8 +632,19 @@ target_spawn_point = "MasukB"
 [node name="CollisionShape2D2" type="CollisionShape2D" parent="Transition" unique_id=1026908290]
 shape = SubResource("RectangleShape2D_mtxcv")
 
+[node name="Transition2" parent="." unique_id=1726766577 instance=ExtResource("10_752xt")]
+position = Vector2(2384, 688)
+target_scene = "res://scenes/area5.tscn"
+target_spawn_point = "MasukA"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Transition2" unique_id=1026908291]
+shape = SubResource("RectangleShape2D_exit_area5")
+
 [node name="MasukA" type="Marker2D" parent="." unique_id=1940792651]
 position = Vector2(73, 1360)
+
+[node name="MasukB" type="Marker2D" parent="." unique_id=1940792660]
+position = Vector2(2304, 688)
 
 [node name="StartingSpawn" type="Marker2D" parent="." unique_id=1940792652]
 position = Vector2(90, 1360)

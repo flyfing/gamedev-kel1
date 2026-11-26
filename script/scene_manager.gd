@@ -30,7 +30,8 @@ func change_scene(
 	target_spawn_pos: Vector2 = Vector2.ZERO,
 	target_spawn_point: String = "",
 	use_fade: bool = true,
-	fade_duration: float = 0.3
+	fade_duration: float = 0.3,
+	reset_run_state: bool = false
 ) -> void:
 	if is_transitioning:
 		return
@@ -69,6 +70,7 @@ func change_scene(
 	if use_fade and fade_duration > 0.0:
 		overlay.mouse_filter = Control.MOUSE_FILTER_STOP
 		var tween = create_tween()
+		tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 		tween.tween_property(overlay, "color:a", 1.0, fade_duration)
 		await tween.finished
 	else:
@@ -77,8 +79,17 @@ func change_scene(
 	
 	var previous_scene = get_tree().current_scene
 	var map_mgr = get_node_or_null("/root/MapStateManager")
-	if map_mgr and previous_scene:
+	var score_mgr = get_node_or_null("/root/ScoreManager")
+	if reset_run_state:
+		if map_mgr and map_mgr.has_method("reset_all_states"):
+			map_mgr.reset_all_states()
+		if score_mgr and score_mgr.has_method("reset_score"):
+			score_mgr.reset_score()
+	elif map_mgr and previous_scene:
 		map_mgr.save_map_state(previous_scene)
+	
+	# Pastikan game tidak dalam kondisi pause saat memuat scene baru
+	get_tree().paused = false
 	
 	# 2. Ganti Scene
 	var err = get_tree().change_scene_to_file(resolved_path)
@@ -136,6 +147,7 @@ func change_scene(
 	# 4. Fade In (layar kembali terang)
 	if use_fade and fade_duration > 0.0:
 		var tween_in = create_tween()
+		tween_in.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 		tween_in.tween_property(overlay, "color:a", 0.0, fade_duration)
 		await tween_in.finished
 		overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
