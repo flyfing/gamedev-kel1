@@ -23,7 +23,7 @@ signal potion_hold_completed(item: RadialItemData)
 
 @export_group("Claim")
 ## Otomatis memindahkan fokus aktif ke item yang baru di-claim
-@export var auto_focus_on_claim: bool = true
+@export var auto_focus_on_claim: bool = false
 
 @export_group("Controls")
 ## Izinkan Arrow Up / Arrow Down untuk menggeser slot ketika mode gerak bukan Arrow

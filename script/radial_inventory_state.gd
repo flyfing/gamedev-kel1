@@ -109,15 +109,15 @@ func select_slot(index: int) -> void:
 	active_slot_changed.emit(active_index, get_active_item())
 
 ## Alias camelCase sesuai spesifikasi claimItem(itemData)
-func claimItem(item_data: RadialItemData, auto_focus: bool = true) -> bool:
+func claimItem(item_data: RadialItemData, auto_focus: bool = false) -> bool:
 	return claim_item(item_data, auto_focus)
 
-func claim_item(item_data: RadialItemData, auto_focus: bool = true) -> bool:
+func claim_item(item_data: RadialItemData, auto_focus: bool = false) -> bool:
 	return claim_item_amount(item_data, auto_focus) > 0
 
 ## Mengembalikan jumlah item yang berhasil ditambahkan ke slot (0 jika ditolak / penuh)
 ## Mendukung partial pickup: jika sisa ruang < pickup_amount, hanya mengisi sampai max_count
-func claim_item_amount(item_data: RadialItemData, auto_focus: bool = true) -> int:
+func claim_item_amount(item_data: RadialItemData, auto_focus: bool = false) -> int:
 	if item_data == null:
 		return 0
 	
@@ -136,7 +136,7 @@ func claim_item_amount(item_data: RadialItemData, auto_focus: bool = true) -> in
 			existing.count += added
 			slot_state_changed.emit(stack_idx, existing)
 			item_claimed.emit(stack_idx, existing, true, added)
-			if auto_focus and stack_idx != active_index:
+			if (auto_focus or get_active_item() == null) and stack_idx != active_index:
 				select_slot(stack_idx)
 			return added
 	
@@ -156,7 +156,7 @@ func claim_item_amount(item_data: RadialItemData, auto_focus: bool = true) -> in
 	slots[empty_idx] = new_item
 	slot_state_changed.emit(empty_idx, new_item)
 	item_claimed.emit(empty_idx, new_item, false, added_initial)
-	if auto_focus:
+	if auto_focus or get_active_item() == null:
 		select_slot(empty_idx)
 	return added_initial
 
