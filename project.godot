@@ -19,6 +19,8 @@ config/icon="res://icon.svg"
 
 SceneManager="*res://script/scene_manager.gd"
 GameSettings="*res://script/game_settings.gd"
+MapStateManager="*res://script/map_state_manager.gd"
+ScoreManager="*res://script/score_manager.gd"
 
 [display]
 
@@ -58,6 +60,7 @@ move_down={
 
 [rendering]
 
+textures/canvas_textures/default_texture_filter=0
 rendering_device/driver.windows="d3d12"
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"

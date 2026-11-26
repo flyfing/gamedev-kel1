@@ -48,10 +48,18 @@ var _speed_boost_tween: Tween = null
 ## Durasi aktif hitbox saat senjata diayunkan (detik)
 @export var attack_active_duration: float = 0.12
 
+const SFX_PLAYER_PUNCH := preload("res://assets/sounds/player_punch.wav")
+const SFX_PLAYER_HURT := preload("res://assets/sounds/player_hurt.wav")
+const SFX_COLLECT_ITEM := preload("res://assets/sounds/collect_item.wav")
+
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var attack_area: Area2D = get_node_or_null("AttackArea")
 @onready var attack_collision: CollisionShape2D = get_node_or_null("AttackArea/CollisionShape2D")
 @onready var attack_timer: Timer = get_node_or_null("AttackCooldownTimer")
+
+var _sfx_punch: AudioStreamPlayer = null
+var _sfx_hurt: AudioStreamPlayer = null
+var _sfx_collect_item: AudioStreamPlayer = null
 
 var last_direction: Vector2 = Vector2.DOWN
 var can_attack: bool = true
@@ -66,8 +74,10 @@ func _ready() -> void:
 	add_to_group("player")
 	_apply_game_settings()
 	_setup_inputs()
+	_setup_sfx()
 	_setup_attack_system()
 	_setup_auto_healer()
+	_connect_radial_hold_signals()
 	if animated_sprite:
 		animated_sprite.play("idle_front")
 
@@ -82,6 +92,27 @@ func _apply_game_settings() -> void:
 	_update_auto_healer_state()
 	if gs.has_signal("settings_changed") and not gs.settings_changed.is_connected(_apply_game_settings):
 		gs.settings_changed.connect(_apply_game_settings)
+
+func _setup_sfx() -> void:
+	_sfx_punch = _ensure_sfx_player("PunchSfx", SFX_PLAYER_PUNCH)
+	_sfx_hurt = _ensure_sfx_player("HurtSfx", SFX_PLAYER_HURT)
+	_sfx_collect_item = _ensure_sfx_player("CollectItemSfx", SFX_COLLECT_ITEM)
+
+func _ensure_sfx_player(node_name: String, stream: AudioStream) -> AudioStreamPlayer:
+	var sfx := get_node_or_null(node_name) as AudioStreamPlayer
+	if not sfx:
+		sfx = AudioStreamPlayer.new()
+		sfx.name = node_name
+		add_child(sfx)
+	if sfx.stream == null:
+		sfx.stream = stream
+	return sfx
+
+func play_collect_item_sfx() -> void:
+	if not _sfx_collect_item:
+		_sfx_collect_item = _ensure_sfx_player("CollectItemSfx", SFX_COLLECT_ITEM)
+	if _sfx_collect_item:
+		_sfx_collect_item.play()
 
 func _setup_attack_system() -> void:
 	if not attack_timer:
@@ -105,7 +136,40 @@ func _setup_attack_system() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("attack"):
+		if is_holding_potion():
+			return
 		attack()
+
+func get_radial_item_bar() -> RadialItemBarUI:
+	var radial := get_node_or_null("RadialItemBarUI") as RadialItemBarUI
+	if not radial and get_tree():
+		radial = get_tree().root.find_child("RadialItemBarUI", true, false) as RadialItemBarUI
+	return radial
+
+func get_held_item() -> RadialItemData:
+	var radial := get_radial_item_bar()
+	return radial.get_held_item() if radial else null
+
+func is_holding_potion() -> bool:
+	var radial := get_radial_item_bar()
+	return radial != null and radial.is_holding_potion()
+
+func _connect_radial_hold_signals() -> void:
+	var radial := get_radial_item_bar()
+	if not radial:
+		return
+	if not radial.potion_hold_progressed.is_connected(_on_potion_hold_changed):
+		radial.potion_hold_progressed.connect(_on_potion_hold_changed)
+	if not radial.potion_hold_cancelled.is_connected(_on_potion_hold_ended):
+		radial.potion_hold_cancelled.connect(_on_potion_hold_ended)
+	if not radial.potion_hold_completed.is_connected(_on_potion_hold_ended):
+		radial.potion_hold_completed.connect(_on_potion_hold_ended)
+
+func _on_potion_hold_changed(_item: RadialItemData, _progress: float) -> void:
+	queue_redraw()
+
+func _on_potion_hold_ended(_item: RadialItemData) -> void:
+	queue_redraw()
 
 func get_facing_direction() -> Vector2:
 	if abs(last_direction.x) >= abs(last_direction.y):
@@ -164,6 +228,9 @@ func is_target_in_attack_sector(target: Node2D, attack_dir: Vector2) -> bool:
 	return dot >= min_dot
 
 func attack() -> void:
+	# Jika sedang memegang potion, blokir serangan
+	if is_holding_potion():
+		return
 	# Jika sedang cooldown atau sudah mati, tidak bisa menyerang
 	if not can_attack or current_health <= 0:
 		return
@@ -174,6 +241,8 @@ func attack() -> void:
 	slash_dir = facing
 	
 	print("[Player] Menyerang ke arah %s! (Cooldown %.1fs)" % [facing, attack_cooldown])
+	if _sfx_punch:
+		_sfx_punch.play()
 	
 	_update_attack_hitbox(facing)
 	_set_hitbox_active(true)
@@ -278,6 +347,18 @@ func _draw() -> void:
 		var angle = slash_dir.angle()
 		var half_arc = deg_to_rad(attack_arc_angle * 0.5)
 		draw_arc(Vector2.ZERO, attack_range * 0.85, angle - half_arc, angle + half_arc, 16, Color(1, 1, 1, 0.85), 3.0)
+	
+	# Bar progres channeling saat menahan penggunaan potion (2 detik)
+	var radial := get_radial_item_bar()
+	if radial and radial.get_hold_progress() > 0.001:
+		var prog := radial.get_hold_progress()
+		var held := radial.get_held_item()
+		var fill_col := Color("#58d8ff") if (held and held.id == "speed_potion") else Color("#58f268")
+		var bar_w := 28.0
+		var bar_h := 5.0
+		var bar_pos := Vector2(-bar_w * 0.5, -26.0)
+		draw_rect(Rect2(bar_pos - Vector2(1, 1), Vector2(bar_w + 2, bar_h + 2)), Color("#111318"))
+		draw_rect(Rect2(bar_pos, Vector2(bar_w * prog, bar_h)), fill_col)
 
 func _is_enemy(body: Node2D) -> bool:
 	return body.is_in_group("enemy") or (body.get_script() and "enemy" in body.get_script().resource_path.to_lower())
@@ -389,6 +470,8 @@ func take_damage(amount: int) -> void:
 	
 	current_health = max(0, current_health - amount)
 	health_changed.emit(current_health, max_health)
+	if _sfx_hurt:
+		_sfx_hurt.play()
 	print("[Player] Terkena serangan! Damage: %d | Sisa HP: %d/%d" % [amount, current_health, max_health])
 	
 	# Efek visual flash merah ketika terkena serangan (hanya jika tidak sedang berstatus terbakar merah)

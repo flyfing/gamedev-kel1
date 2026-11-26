@@ -86,5 +86,7 @@ func duplicate_item() -> RadialItemData:
 		cooldown_duration, damage, heal_amount,
 		max_count, speed_boost, effect_duration
 	)
-	copy.unlocked = true
+	copy.unlocked = unlocked
+	copy.is_active = is_active
+	copy.cooldown_remaining = cooldown_remaining
 	return copy

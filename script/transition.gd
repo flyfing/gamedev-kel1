@@ -32,6 +32,11 @@ func _on_body_entered(body: Node2D) -> void:
 		push_warning("Transition '%s' belum menentukan 'target_scene' di Inspector!" % name)
 		return
 	
+	# Simpan state map saat ini sebelum berpindah scene
+	var map_mgr := get_node_or_null("/root/MapStateManager")
+	if map_mgr and get_tree() and get_tree().current_scene:
+		map_mgr.save_map_state(get_tree().current_scene)
+	
 	if has_node("/root/SceneManager"):
 		var sm = get_node("/root/SceneManager")
 		sm.change_scene(target_scene, target_spawn_position, target_spawn_point, use_fade, fade_duration)

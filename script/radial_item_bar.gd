@@ -6,6 +6,10 @@ signal item_activated(index: int, item: RadialItemData)
 signal item_activation_blocked(index: int, item: RadialItemData, reason: String)
 signal item_claimed(index: int, item: RadialItemData, was_stacked: bool)
 signal item_claim_failed(item: RadialItemData, reason: String)
+signal potion_hold_started(item: RadialItemData, duration: float)
+signal potion_hold_progressed(item: RadialItemData, progress: float)
+signal potion_hold_cancelled(item: RadialItemData)
+signal potion_hold_completed(item: RadialItemData)
 
 @export_group("Radial Layout")
 ## Radius lengkungan melingkar di tepi kanan layar (pixel)
@@ -24,6 +28,8 @@ signal item_claim_failed(item: RadialItemData, reason: String)
 @export_group("Controls")
 ## Izinkan Arrow Up / Arrow Down untuk menggeser slot ketika mode gerak bukan Arrow
 @export var allow_arrow_key_cycle: bool = true
+## Durasi tahan layar/tombol (detik) untuk menggunakan potion
+@export_range(0.5, 5.0, 0.1) var potion_hold_duration: float = 2.0
 
 @onready var root_control: Control = $RootControl
 @onready var arc_anchor: Control = $RootControl/ArcAnchor
@@ -49,10 +55,16 @@ var _tex_bomb: Texture2D = preload("res://assets/images/ui/icon_bomb.png")
 var _tex_lantern: Texture2D = preload("res://assets/images/ui/icon_lantern.png")
 
 var _toast_tween: Tween = null
+var _is_holding_potion_input: bool = false
+var _hold_elapsed: float = 0.0
+var _hold_source: String = ""
 
 func _ready() -> void:
 	layer = 10
 	inventory_state.setup_initial_state(_tex_sword)
+	var map_mgr := get_node_or_null("/root/MapStateManager")
+	if map_mgr and map_mgr.has_method("apply_player_inventory"):
+		map_mgr.apply_player_inventory(self)
 	inventory_state.active_slot_changed.connect(_on_active_slot_changed)
 	inventory_state.navigation_nudged.connect(_on_navigation_nudged)
 	inventory_state.empty_slot_rejected.connect(_on_empty_slot_rejected)
@@ -92,7 +104,8 @@ func _build_slot_widgets() -> void:
 		w.name = "RadialSlot_%d" % i
 		w.setup_slot(i, inventory_state.get_item(i), _tex_active_frame, _tex_inactive_frame)
 		w.set_focused(i == inventory_state.active_index)
-		w.slot_clicked.connect(_on_slot_widget_clicked)
+		w.slot_pressed.connect(_on_slot_widget_pressed)
+		w.slot_released.connect(_on_slot_widget_released)
 		slots_container.add_child(w)
 		_slot_widgets.append(w)
 
@@ -110,6 +123,7 @@ func _layout_slots_immediate() -> void:
 
 func _process(delta: float) -> void:
 	inventory_state.tick_cooldowns(delta)
+	_update_potion_hold(delta)
 	
 	var needs_update := false
 	if not is_equal_approx(_visual_active_index, _target_visual_index):
@@ -166,63 +180,92 @@ func _unhandled_input(event: InputEvent) -> void:
 	if get_tree() and get_tree().paused:
 		return
 	
-	# 1. Mouse Scroll Wheel (Atas / Bawah)
-	if event is InputEventMouseButton and event.pressed:
-		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
-			cycle_slot(-1)
-			get_viewport().set_input_as_handled()
-			return
-		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			cycle_slot(1)
-			get_viewport().set_input_as_handled()
-			return
-	
-	# 2. Keyboard Navigasi (Q/E, Arrow Up/Down, Angka 1-5, Space untuk Use)
-	if event is InputEventKey and event.pressed and not event.echo:
-		var code: int = event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode
-		match code:
-			KEY_Q:
+	# 1. Mouse Scroll Wheel (Atas / Bawah) & Hold Layar untuk Potion
+	if event is InputEventMouseButton:
+		if event.pressed:
+			if event.button_index == MOUSE_BUTTON_WHEEL_UP:
 				cycle_slot(-1)
 				get_viewport().set_input_as_handled()
 				return
-			KEY_E:
+			elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 				cycle_slot(1)
 				get_viewport().set_input_as_handled()
 				return
-			KEY_UP:
-				if _should_arrow_cycle():
+			elif event.button_index == MOUSE_BUTTON_LEFT and is_holding_potion():
+				_start_potion_hold("mouse")
+				get_viewport().set_input_as_handled()
+				return
+		elif event.button_index == MOUSE_BUTTON_LEFT and _is_holding_potion_input and _hold_source == "mouse":
+			_cancel_potion_hold()
+			get_viewport().set_input_as_handled()
+			return
+	
+	# 1b. Screen Touch Hold untuk Potion
+	if event is InputEventScreenTouch and is_holding_potion():
+		if event.pressed:
+			_start_potion_hold("touch")
+			get_viewport().set_input_as_handled()
+			return
+		elif _is_holding_potion_input and _hold_source == "touch":
+			_cancel_potion_hold()
+			get_viewport().set_input_as_handled()
+			return
+	
+	# 2. Keyboard Navigasi (Q/E, Arrow Up/Down, Angka 1-5, Space untuk Use / Hold Potion)
+	if event is InputEventKey:
+		var code: int = event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode
+		if code == KEY_SPACE:
+			if event.pressed and not event.echo:
+				if is_holding_potion():
+					_start_potion_hold("space")
+				else:
+					trigger_active_item()
+				get_viewport().set_input_as_handled()
+				return
+			elif not event.pressed and _is_holding_potion_input and _hold_source == "space":
+				_cancel_potion_hold()
+				get_viewport().set_input_as_handled()
+				return
+		if event.pressed and not event.echo:
+			match code:
+				KEY_Q:
 					cycle_slot(-1)
 					get_viewport().set_input_as_handled()
 					return
-			KEY_DOWN:
-				if _should_arrow_cycle():
+				KEY_E:
 					cycle_slot(1)
 					get_viewport().set_input_as_handled()
 					return
-			KEY_1:
-				select_slot(0)
-				get_viewport().set_input_as_handled()
-				return
-			KEY_2:
-				select_slot(1)
-				get_viewport().set_input_as_handled()
-				return
-			KEY_3:
-				select_slot(2)
-				get_viewport().set_input_as_handled()
-				return
-			KEY_4:
-				select_slot(3)
-				get_viewport().set_input_as_handled()
-				return
-			KEY_5:
-				select_slot(4)
-				get_viewport().set_input_as_handled()
-				return
-			KEY_SPACE:
-				trigger_active_item()
-				get_viewport().set_input_as_handled()
-				return
+				KEY_UP:
+					if _should_arrow_cycle():
+						cycle_slot(-1)
+						get_viewport().set_input_as_handled()
+						return
+				KEY_DOWN:
+					if _should_arrow_cycle():
+						cycle_slot(1)
+						get_viewport().set_input_as_handled()
+						return
+				KEY_1:
+					select_slot(0)
+					get_viewport().set_input_as_handled()
+					return
+				KEY_2:
+					select_slot(1)
+					get_viewport().set_input_as_handled()
+					return
+				KEY_3:
+					select_slot(2)
+					get_viewport().set_input_as_handled()
+					return
+				KEY_4:
+					select_slot(3)
+					get_viewport().set_input_as_handled()
+					return
+				KEY_5:
+					select_slot(4)
+					get_viewport().set_input_as_handled()
+					return
 
 func _should_arrow_cycle() -> bool:
 	if not allow_arrow_key_cycle:
@@ -233,29 +276,105 @@ func _should_arrow_cycle() -> bool:
 	return true
 
 func cycle_slot(step: int) -> void:
-	var count := inventory_state.get_slot_count()
-	if count <= 0:
+	if inventory_state.get_slot_count() <= 0:
 		return
-	var prev := inventory_state.active_index
 	inventory_state.cycle_slot(step)
-	if inventory_state.active_index != prev:
-		var half := float(count) * 0.5
-		var shortest := fposmod(float(inventory_state.active_index - prev) + half, float(count)) - half
-		_target_visual_index += shortest
 
 func select_slot(index: int) -> void:
+	if inventory_state.get_slot_count() <= 0:
+		return
+	inventory_state.select_slot(index)
+
+func _sync_target_visual_index(target_idx: int) -> void:
 	var count := inventory_state.get_slot_count()
 	if count <= 0:
 		return
-	var prev := inventory_state.active_index
-	inventory_state.select_slot(index)
-	if inventory_state.active_index != prev:
-		var half := float(count) * 0.5
-		var shortest := fposmod(float(inventory_state.active_index - prev) + half, float(count)) - half
-		_target_visual_index += shortest
+	var fcount := float(count)
+	var half := fcount * 0.5
+	var current_mod := fposmod(_target_visual_index, fcount)
+	var shortest := fposmod(float(target_idx) - current_mod + half, fcount) - half
+	_target_visual_index += shortest
 
 func trigger_active_item() -> bool:
 	return inventory_state.use_active_item()
+
+# ==============================================================================
+# STATUS ITEM DIPEGANG (ONPICK / EQUIPPED) & MEKANIKA HOLD 2 DETIK POTION
+# ==============================================================================
+
+func get_held_item() -> RadialItemData:
+	return inventory_state.get_active_item()
+
+func get_equipped_slot() -> int:
+	return inventory_state.active_index
+
+func is_holding_potion() -> bool:
+	var item := get_held_item()
+	return item != null and item.unlocked and item.item_type == RadialItemData.ItemType.CONSUMABLE
+
+func can_player_attack() -> bool:
+	return not is_holding_potion()
+
+func get_hold_progress() -> float:
+	if not _is_holding_potion_input or potion_hold_duration <= 0.0:
+		return 0.0
+	return clampf(_hold_elapsed / potion_hold_duration, 0.0, 1.0)
+
+func _start_potion_hold(source: String) -> void:
+	var item := get_held_item()
+	if not is_holding_potion() or item == null:
+		return
+	if item.count < 1 or item.is_on_cooldown():
+		var idx := inventory_state.active_index
+		if idx >= 0 and idx < _slot_widgets.size():
+			_slot_widgets[idx].play_blocked_shake()
+		return
+	if _is_holding_potion_input:
+		return
+	_is_holding_potion_input = true
+	_hold_elapsed = 0.0
+	_hold_source = source
+	potion_hold_started.emit(item, potion_hold_duration)
+
+func _update_potion_hold(delta: float) -> void:
+	if not _is_holding_potion_input:
+		return
+	if get_tree() and get_tree().paused:
+		_cancel_potion_hold()
+		return
+	var item := get_held_item()
+	if not is_holding_potion() or item == null or item.count < 1:
+		_cancel_potion_hold()
+		return
+	_hold_elapsed += delta
+	var progress := clampf(_hold_elapsed / maxf(0.01, potion_hold_duration), 0.0, 1.0)
+	var idx := inventory_state.active_index
+	if idx >= 0 and idx < _slot_widgets.size():
+		_slot_widgets[idx].set_hold_progress(progress)
+	potion_hold_progressed.emit(item, progress)
+	if _hold_elapsed >= potion_hold_duration:
+		_complete_potion_hold()
+
+func _cancel_potion_hold() -> void:
+	if not _is_holding_potion_input:
+		return
+	var item := get_held_item()
+	_is_holding_potion_input = false
+	_hold_elapsed = 0.0
+	_hold_source = ""
+	for w in _slot_widgets:
+		w.set_hold_progress(0.0)
+	potion_hold_cancelled.emit(item)
+
+func _complete_potion_hold() -> void:
+	var item := get_held_item()
+	_is_holding_potion_input = false
+	_hold_elapsed = 0.0
+	_hold_source = ""
+	for w in _slot_widgets:
+		w.set_hold_progress(0.0)
+	if trigger_active_item():
+		potion_hold_completed.emit(item)
 
 ## Fungsi publik claimItem(itemData) sesuai spesifikasi
 func claimItem(item_data: RadialItemData) -> bool:
@@ -289,13 +408,23 @@ func create_item_data(item_id: String) -> RadialItemData:
 			return RadialItemData.create("lantern", "Lentera Jiwa", RadialItemData.ItemType.TOGGLE, _tex_lantern, -1, 0.0, 0, 0)
 	return null
 
-func _on_slot_widget_clicked(slot_idx: int) -> void:
+func _on_slot_widget_pressed(slot_idx: int) -> void:
 	if slot_idx == inventory_state.active_index:
-		trigger_active_item()
+		if is_holding_potion():
+			_start_potion_hold("slot_mouse")
+		else:
+			trigger_active_item()
 	else:
 		select_slot(slot_idx)
 
+func _on_slot_widget_released(_slot_idx: int) -> void:
+	if _is_holding_potion_input and _hold_source == "slot_mouse":
+		_cancel_potion_hold()
+
 func _on_active_slot_changed(new_index: int, item: RadialItemData) -> void:
+	if _is_holding_potion_input:
+		_cancel_potion_hold()
+	_sync_target_visual_index(new_index)
 	if new_index >= 0 and new_index < _slot_widgets.size():
 		_slot_widgets[new_index].play_trigger_pulse(Color("#ffffff"))
 	active_item_changed.emit(new_index, item)

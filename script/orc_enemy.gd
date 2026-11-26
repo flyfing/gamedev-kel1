@@ -28,6 +28,11 @@ const DIRECTIONS: Array[Vector2] = [
 @export var max_health: int = 60
 var current_health: int = 60
 var is_dead: bool = false
+## ID unik opsional dalam satu map; jika kosong otomatis memakai path relatif terhadap root map
+@export var entity_id: String = ""
+## Poin skor yang diberikan ke player saat enemy ini dikalahkan
+@export var score_value: int = 20
+var _score_awarded: bool = false
 
 @export_group("Movement")
 ## Kecepatan jalan saat wander (idle movement)
@@ -630,6 +635,14 @@ func die() -> void:
 		return
 	is_dead = true
 	can_attack = false
+	if not _score_awarded:
+		_score_awarded = true
+		var score_mgr := get_node_or_null("/root/ScoreManager")
+		if score_mgr and score_mgr.has_method("award_enemy_kill"):
+			score_mgr.award_enemy_kill(self, score_value)
+	var map_mgr := get_node_or_null("/root/MapStateManager")
+	if map_mgr:
+		map_mgr.mark_enemy_defeated(self)
 	attack_cooldown_left = 0.0
 	if cooldown_timer and not cooldown_timer.is_stopped():
 		cooldown_timer.stop()
