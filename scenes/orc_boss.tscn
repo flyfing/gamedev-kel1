@@ -1268,6 +1268,7 @@ y_sort_enabled = true
 scale = Vector2(1.4, 1.4)
 motion_mode = 1
 script = ExtResource("1_script")
+walk_speed = 30.0
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1591551604]
 texture_filter = 1

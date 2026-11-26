@@ -8,11 +8,15 @@ signal boss_defeated
 
 const WHITE_LIGHT_SCENE := preload("res://scenes/white_light.tscn")
 const BOSS_BATTLE_THEME := preload("res://assets/sounds/boss_battle_theme.wav")
+const HEAL_POTION_SCENE := preload("res://ItemCollectable/HealPotion.tscn")
+const SPEED_BOOST_SCENE := preload("res://ItemCollectable/SpeedBoost.tscn")
 
 @export var arena_bounds: Rect2 = Rect2(96.0, 96.0, 576.0, 384.0)
 @export var kills_for_white_light: int = 5
-@export var fade_in_duration: float = 1.5
+@export var fade_in_duration: float = 3
 @export var pre_emote_delay: float = 1.0
+@export var music_start_delay: float = 3.0
+@export var arena_item_spawn_interval: float = 15.0
 
 @export_group("Scene References")
 @export var player_path: NodePath = ^"../Player"
@@ -43,6 +47,8 @@ var _counted_enemy_ids: Dictionary = {}
 var _banner_tween: Tween = null
 var _cutscene_tween: Tween = null
 var _bgm_player: AudioStreamPlayer = null
+var _music_delay_timer: SceneTreeTimer = null
+var _item_spawn_timer: Timer = null
 
 func _ready() -> void:
 	_resolve_nodes()
@@ -56,6 +62,8 @@ func _exit_tree() -> void:
 		_cutscene_tween.kill()
 	if _bgm_player and is_instance_valid(_bgm_player):
 		_bgm_player.stop()
+	if _item_spawn_timer and is_instance_valid(_item_spawn_timer):
+		_item_spawn_timer.stop()
 	if player and is_instance_valid(player) and player.has_method("clear_white_light"):
 		player.clear_white_light()
 
@@ -192,6 +200,7 @@ func _run_intro_cutscene() -> void:
 		boss.start_boss_fight()
 
 	_show_status_banner("ORC BOSS AWAKENS! Defeat 5 Orcs for White Light!", 3.0)
+	_start_arena_item_spawner()
 	boss_fight_started.emit()
 
 func _on_boss_summoned_enemies(enemies: Array[Node2D]) -> void:
@@ -265,6 +274,7 @@ func _on_boss_died() -> void:
 	_boss_is_dead = true
 	_fight_active = false
 	_stop_boss_battle_theme()
+	_stop_arena_item_spawner()
 	if boss:
 		_update_boss_hp_ui(0, boss.max_health)
 	if player and player.has_method("clear_white_light"):
@@ -293,6 +303,12 @@ func _show_status_banner(text: String, duration: float = 2.0) -> void:
 func _play_boss_battle_theme() -> void:
 	if not is_inside_tree():
 		return
+	if music_start_delay > 0.0:
+		var my_intro := _intro_started
+		await get_tree().create_timer(music_start_delay).timeout
+		if not is_inside_tree() or _boss_is_dead or not my_intro:
+			return
+
 	if not _bgm_player:
 		_bgm_player = get_node_or_null("BossBattleThemePlayer") as AudioStreamPlayer
 	if not _bgm_player:
@@ -302,7 +318,7 @@ func _play_boss_battle_theme() -> void:
 		add_child(_bgm_player)
 	if not _bgm_player.finished.is_connected(_on_bgm_finished):
 		_bgm_player.finished.connect(_on_bgm_finished)
-	if not _bgm_player.playing:
+	if not _bgm_player.playing and not _boss_is_dead:
 		_bgm_player.play()
 
 func _on_bgm_finished() -> void:
@@ -312,3 +328,50 @@ func _on_bgm_finished() -> void:
 func _stop_boss_battle_theme() -> void:
 	if _bgm_player and is_instance_valid(_bgm_player) and _bgm_player.playing:
 		_bgm_player.stop()
+
+func _start_arena_item_spawner() -> void:
+	if not is_inside_tree() or arena_item_spawn_interval <= 0.0:
+		return
+	if not _item_spawn_timer:
+		_item_spawn_timer = get_node_or_null("ArenaItemSpawnTimer") as Timer
+	if not _item_spawn_timer:
+		_item_spawn_timer = Timer.new()
+		_item_spawn_timer.name = "ArenaItemSpawnTimer"
+		_item_spawn_timer.one_shot = false
+		add_child(_item_spawn_timer)
+	if not _item_spawn_timer.timeout.is_connected(_on_arena_item_spawn_timeout):
+		_item_spawn_timer.timeout.connect(_on_arena_item_spawn_timeout)
+	_item_spawn_timer.stop()
+	_item_spawn_timer.wait_time = arena_item_spawn_interval
+	_item_spawn_timer.start(arena_item_spawn_interval)
+
+func _stop_arena_item_spawner() -> void:
+	if _item_spawn_timer and is_instance_valid(_item_spawn_timer) and not _item_spawn_timer.is_stopped():
+		_item_spawn_timer.stop()
+
+func _on_arena_item_spawn_timeout() -> void:
+	if not _fight_active or _boss_is_dead or not is_inside_tree():
+		return
+	var parent_node := get_parent()
+	if not parent_node:
+		return
+
+	var is_heal := randi() % 2 == 0
+	var item_scene: PackedScene = HEAL_POTION_SCENE if is_heal else SPEED_BOOST_SCENE
+	var item := item_scene.instantiate() as Node2D
+	if not item:
+		return
+
+	var margin := 44.0
+	var min_x := arena_bounds.position.x + margin
+	var max_x := arena_bounds.end.x - margin
+	var min_y := arena_bounds.position.y + margin
+	var max_y := arena_bounds.end.y - margin
+	var spawn_pos := Vector2(randf_range(min_x, max_x), randf_range(min_y, max_y))
+
+	parent_node.add_child(item)
+	item.global_position = spawn_pos
+	item.modulate.a = 0.0
+	var fade_tw := item.create_tween()
+	fade_tw.tween_property(item, "modulate:a", 1.0, 0.5).set_trans(Tween.TRANS_SINE)
+	print("[BossFightManager] Arena item spawned: %s at %s" % [("HealPotion" if is_heal else "SpeedBoost"), spawn_pos])
