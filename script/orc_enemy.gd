@@ -43,6 +43,22 @@ var _score_awarded: bool = false
 @export var idle_duration: float = 2.0
 ## Durasi fase bergerak random (Wander) dalam detik
 @export var wander_duration: float = 2.0
+## Jarak minimal antar-orc saat mengejar player (pixel)
+@export var separation_radius: float = 28.0
+## Kekuatan dorongan pemisah antar-orc saat mengejar
+@export var separation_strength: float = 0.85
+
+@export_group("Sprint")
+## Aktifkan sprint singkat berkala saat mengejar player
+@export var sprint_enabled: bool = true
+## Kecepatan saat sprint (pixel/detik)
+@export var sprint_speed: float = 138.0
+## Durasi sprint singkat (detik)
+@export var sprint_duration: float = 1.2
+## Cooldown setelah sprint selesai (detik)
+@export var sprint_cooldown: float = 4.0
+## Jarak minimal ke player untuk memicu sprint
+@export var sprint_trigger_distance: float = 70.0
 
 @export_group("Combat Ranges")
 ## Radius deteksi player (pixel): Orc mulai mengejar saat player berada di jarak ini
@@ -118,11 +134,17 @@ var state_timer: float = 0.0
 var attack_anim_duration: float = 0.8
 var hurt_anim_duration: float = 0.6
 
+var _is_sprinting: bool = false
+var _sprint_time_left: float = 0.0
+var _sprint_cooldown_left: float = 0.0
+
 func _ready() -> void:
 	current_health = max_health
 	add_to_group("enemy")
 	y_sort_enabled = true
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
+	if sprint_enabled and sprint_cooldown > 0.0:
+		_sprint_cooldown_left = randf_range(0.2, sprint_cooldown)
 	
 	_configure_animations()
 	_update_radius_shapes()
@@ -213,6 +235,15 @@ func _physics_process(delta: float) -> void:
 		else:
 			_on_cooldown_ready()
 			
+	# Update sprint & sprint cooldown timers
+	if _is_sprinting:
+		_sprint_time_left = maxf(0.0, _sprint_time_left - delta)
+		if _sprint_time_left <= 0.0 or current_state != State.CHASE:
+			_is_sprinting = false
+			_sprint_cooldown_left = sprint_cooldown
+	elif _sprint_cooldown_left > 0.0:
+		_sprint_cooldown_left = maxf(0.0, _sprint_cooldown_left - delta)
+
 	# Pastikan target player selalu dicek validitasnya
 	if not _is_target_valid(target_player):
 		target_player = _find_player()
@@ -386,11 +417,36 @@ func _process_chase_state(_delta: float) -> void:
 		return
 		
 	# 4. Player berada di luar stopping distance namun masih terdeteksi: lari mengejar player
+	if sprint_enabled and not _is_sprinting and _sprint_cooldown_left <= 0.0 and dist >= sprint_trigger_distance:
+		_is_sprinting = true
+		_sprint_time_left = sprint_duration
+
+	var active_speed: float = sprint_speed if _is_sprinting else chase_speed
 	var chase_dir = to_player.normalized()
+	chase_dir = _apply_enemy_separation(chase_dir)
 	chase_dir = _apply_obstacle_avoidance(chase_dir)
 	_update_direction(chase_dir)
-	velocity = chase_dir * chase_speed
+	velocity = chase_dir * active_speed
 	play_animation("run")
+
+func _apply_enemy_separation(desired_dir: Vector2) -> Vector2:
+	if separation_radius <= 0.0 or not is_inside_tree():
+		return desired_dir
+	var push := Vector2.ZERO
+	for other in get_tree().get_nodes_in_group("enemy"):
+		if other == self or not is_instance_valid(other) or not (other is Node2D):
+			continue
+		if "is_dead" in other and bool(other.is_dead):
+			continue
+		var diff: Vector2 = global_position - (other as Node2D).global_position
+		var dist := diff.length()
+		if dist > 0.001 and dist < separation_radius:
+			var weight := (separation_radius - dist) / separation_radius
+			push += diff.normalized() * weight
+	if push.length_squared() <= 0.0001:
+		return desired_dir
+	var blended := (desired_dir + push * separation_strength).normalized()
+	return blended if blended.length_squared() > 0.001 else desired_dir
 
 func _apply_obstacle_avoidance(desired_dir: Vector2) -> Vector2:
 	if get_slide_collision_count() == 0:

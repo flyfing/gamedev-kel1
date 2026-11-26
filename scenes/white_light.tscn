@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://cxjc7rmqpup0g"]
+
+[ext_resource type="Script" uid="uid://joorvji8eh3n" path="res://script/white_light.gd" id="1_wl"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_wl"]
+radius = 18.0
+
+[node name="white_light" type="Area2D" unique_id=1354294991]
+y_sort_enabled = true
+script = ExtResource("1_wl")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=906960523]
+shape = SubResource("CircleShape2D_wl")
+debug_color = Color(1, 1, 1, 0.3)
