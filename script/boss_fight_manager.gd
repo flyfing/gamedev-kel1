@@ -19,6 +19,10 @@ const GUARDIAN_ENEMY_SCENE := preload("res://scenes/guardian_enemy.tscn")
 @export var music_start_delay: float = 3.0
 @export var arena_item_spawn_interval: float = 15.0
 
+@export_group("Phase 2 Transition")
+@export var phase_2_player_target: Vector2 = Vector2(384.0, 344.0)
+@export var phase_2_boss_target: Vector2 = Vector2(384.0, 224.0)
+
 @export_group("Scene References")
 @export var player_path: NodePath = ^"../Player"
 @export var boss_path: NodePath = ^"../orc_boss"
@@ -305,7 +309,13 @@ func _on_boss_phase_2_started() -> void:
 		if col:
 			col.set_deferred("disabled", true)
 
-	# 2. Darken everything except Boss and Player
+	# 2. Darken everything except Boss and Player, and hide health bars
+	var player_hp_ui := player.get_node_or_null("HealthBarUI") as CanvasLayer if player else null
+	if _boss_panel:
+		_boss_panel.visible = false
+	if player_hp_ui:
+		player_hp_ui.visible = false
+
 	var orig_boss_z := boss.z_index if boss else 0
 	var orig_player_z := player.z_index if player else 0
 	if boss:
@@ -332,7 +342,34 @@ func _on_boss_phase_2_started() -> void:
 			dark_overlay.queue_free()
 		return
 
-	# 3. Boss blinks red 3 times while surroundings are dark
+	# 3. While dark, Player and Boss walk to their center stage positions
+	var walk_duration := 0.9
+	var walk_tw := create_tween().set_parallel(true)
+	if player and is_instance_valid(player):
+		var p_dir := phase_2_player_target - player.global_position
+		if p_dir.length() > 4.0:
+			player.update_animation(p_dir.normalized())
+		walk_tw.tween_property(player, "global_position", phase_2_player_target, walk_duration).set_trans(Tween.TRANS_SINE)
+	if boss and is_instance_valid(boss):
+		var b_dir := phase_2_boss_target - boss.global_position
+		if b_dir.length() > 4.0:
+			boss._update_direction(b_dir.normalized(), true)
+			boss.play_animation("walk")
+		walk_tw.tween_property(boss, "global_position", phase_2_boss_target, walk_duration).set_trans(Tween.TRANS_SINE)
+	await walk_tw.finished
+
+	if not is_inside_tree() or _boss_is_dead:
+		if is_instance_valid(dark_overlay):
+			dark_overlay.queue_free()
+		return
+
+	if player and is_instance_valid(player):
+		player.set_facing_direction(Vector2.UP)
+	if boss and is_instance_valid(boss):
+		boss.current_direction = "down"
+		boss.play_animation("idle")
+
+	# 4. Boss blinks red 3 times, then flashes white before returning to normal
 	if boss and is_inside_tree():
 		var boss_sprite := boss.get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
 		var blink_target: CanvasItem = boss_sprite if boss_sprite else boss
@@ -340,6 +377,9 @@ func _on_boss_phase_2_started() -> void:
 		for _i in range(3):
 			blink_tw.tween_property(blink_target, "modulate", Color(2.0, 0.25, 0.25, 1.0), 0.35)
 			blink_tw.tween_property(blink_target, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.35)
+		# White flash after 3 red blinks
+		blink_tw.tween_property(blink_target, "modulate", Color(3.0, 3.0, 3.0, 1.0), 0.25)
+		blink_tw.tween_property(blink_target, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.35)
 		await blink_tw.finished
 
 	if not is_inside_tree() or _boss_is_dead:
@@ -359,6 +399,10 @@ func _on_boss_phase_2_started() -> void:
 		boss.z_index = orig_boss_z
 	if player and is_instance_valid(player):
 		player.z_index = orig_player_z
+	if _boss_panel:
+		_boss_panel.visible = true
+	if player_hp_ui and is_instance_valid(player_hp_ui):
+		player_hp_ui.visible = true
 
 	if not is_inside_tree() or _boss_is_dead:
 		return
