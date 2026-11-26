@@ -197,7 +197,7 @@ func _run_intro_cutscene() -> void:
 func _on_boss_summoned_enemies(enemies: Array[Node2D]) -> void:
 	for enemy in enemies:
 		_register_orc_enemy(enemy)
-	_show_status_banner("Orc Boss summoned 5 Orcs!", 2.0)
+	_show_status_banner("Orc Boss summoned %d Orcs!" % enemies.size(), 2.0)
 
 func _register_orc_enemy(enemy: Node2D) -> void:
 	if not is_instance_valid(enemy):

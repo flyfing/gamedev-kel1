@@ -49,8 +49,8 @@ var is_dead: bool = false
 
 @export_group("Summon")
 @export var summon_interval: float = 10.0
-@export var summon_count: int = 5
-@export var max_active_minions_to_summon: int = 5
+@export var summon_count: int = 3
+@export var max_active_minions_to_summon: int = 6
 @export var summon_telegraph_duration: float = 0.85
 @export var summon_radius: float = 72.0
 
