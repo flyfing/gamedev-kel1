@@ -7,6 +7,7 @@ signal died
 signal state_changed(old_state: State, new_state: State)
 signal summoned_enemies(enemies: Array[Node2D])
 signal immune_hit_blocked
+signal phase_2_started
 
 enum State {
 	IDLE,
@@ -19,6 +20,7 @@ enum State {
 }
 
 const ORC_ENEMY_SCENE := preload("res://scenes/orc_enemy.tscn")
+const GUARDIAN_ENEMY_SCENE := preload("res://scenes/guardian_enemy.tscn")
 const DIRECTIONS: Array[Vector2] = [
 	Vector2.DOWN,
 	Vector2.UP,
@@ -54,6 +56,11 @@ var is_dead: bool = false
 @export var summon_telegraph_duration: float = 0.85
 @export var summon_radius: float = 72.0
 
+@export_group("Phase 2")
+@export var phase_2_max_health: int = 1000
+@export var phase_2_summon_interval: float = 15.0
+@export var phase_2_summon_count: int = 2
+
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
 @onready var attack_area: Area2D = $AttackArea
@@ -69,6 +76,7 @@ var target_player: Node2D = null
 
 var is_fight_active: bool = false
 var is_cutscene_locked: bool = true
+var current_phase: int = 1
 
 var can_attack: bool = true
 var attack_cooldown_left: float = 0.0
@@ -549,19 +557,22 @@ func _perform_summon() -> void:
 
 	var positions := _compute_summon_positions(summon_count)
 	var spawned: Array[Node2D] = []
+	var enemy_scene: PackedScene = GUARDIAN_ENEMY_SCENE if current_phase >= 2 else ORC_ENEMY_SCENE
 
 	for i in range(summon_count):
-		var enemy := ORC_ENEMY_SCENE.instantiate() as Node2D
+		var enemy := enemy_scene.instantiate() as Node2D
 		if not enemy:
 			continue
 		parent_node.add_child(enemy)
 		enemy.global_position = positions[i]
 		enemy.add_to_group("summoned_orc")
+		if current_phase >= 2:
+			enemy.add_to_group("guardian_enemy")
 		if "detection_radius" in enemy:
 			enemy.detection_radius = maxf(float(enemy.detection_radius), 450.0)
 		spawned.append(enemy)
 
-	print("[OrcBoss] Summoned %d orc_enemy!" % spawned.size())
+	print("[OrcBoss] Summoned %d %s!" % [spawned.size(), ("guardian_enemy" if current_phase >= 2 else "orc_enemy")])
 	summoned_enemies.emit(spawned)
 
 func _compute_summon_positions(count: int) -> Array[Vector2]:
@@ -779,31 +790,68 @@ func take_damage(amount: int) -> void:
 		return
 
 	var player := _find_player()
-	var can_hurt_boss := player != null and ("has_white_light" in player) and bool(player.has_white_light)
+	if current_phase == 1:
+		var can_hurt_boss := player != null and ("has_white_light" in player) and bool(player.has_white_light)
+		if not can_hurt_boss:
+			print("[OrcBoss] Serangan diblokir! Boss kebal tanpa White Light Power.")
+			_play_immune_flash()
+			immune_hit_blocked.emit()
+			return
 
-	if not can_hurt_boss:
-		print("[OrcBoss] Serangan diblokir! Boss kebal tanpa White Light Power.")
-		_play_immune_flash()
-		immune_hit_blocked.emit()
-		return
-
-	# Konsumsi tepat 1 pukulan White Light Power
-	if player.has_method("consume_white_light"):
-		player.consume_white_light()
+		# Konsumsi tepat 1 pukulan White Light Power pada Fase 1
+		if player.has_method("consume_white_light"):
+			player.consume_white_light()
 
 	current_health = max(0, current_health - amount)
 	health_changed.emit(current_health, max_health)
-	print("[OrcBoss] Terkena White Light Hit! Damage: %d | Sisa HP: %d/%d" % [amount, current_health, max_health])
+	print("[OrcBoss] Terkena Hit (Phase %d)! Damage: %d | Sisa HP: %d/%d" % [current_phase, amount, current_health, max_health])
 
 	_play_hurt_flash()
 
 	if current_health <= 0:
-		die()
+		if current_phase == 1:
+			_enter_phase_2()
+		else:
+			die()
 	else:
 		if _is_target_valid(player):
 			var dir := (player.global_position - global_position).normalized()
 			_update_direction(dir, true)
-		_update_state(State.HURT, "Took %d damage via White Light" % amount, true)
+		_update_state(State.HURT, "Took %d damage (Phase %d)" % [amount, current_phase], true)
+
+func _enter_phase_2() -> void:
+	current_phase = 2
+	is_cutscene_locked = true
+	is_fight_active = false
+	pending_summon = false
+	_stop_all_timers()
+	velocity = Vector2.ZERO
+
+	summon_count = phase_2_summon_count
+	summon_interval = phase_2_summon_interval
+
+	max_health = phase_2_max_health
+	current_health = max_health
+	health_changed.emit(current_health, max_health)
+	_update_state(State.IDLE, "Phase 2 transition started", true)
+	print("[OrcBoss] Memasuki Phase 2! HP pulih %d/%d | Summon: %d Guardian tiap %.1fs" % [current_health, max_health, summon_count, summon_interval])
+	phase_2_started.emit()
+
+func resume_phase_2() -> void:
+	if is_dead:
+		return
+	is_cutscene_locked = false
+	is_fight_active = true
+	can_attack = true
+	pending_summon = false
+	target_player = _find_player()
+
+	if summon_timer and summon_timer.is_inside_tree():
+		summon_timer.stop()
+		summon_timer.wait_time = summon_interval
+		summon_timer.start(summon_interval)
+
+	_update_state(State.WALK, "Phase 2 fight resumed", true)
 
 func die() -> void:
 	if is_dead:

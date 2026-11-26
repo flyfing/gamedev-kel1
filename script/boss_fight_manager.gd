@@ -10,6 +10,7 @@ const WHITE_LIGHT_SCENE := preload("res://scenes/white_light.tscn")
 const BOSS_BATTLE_THEME := preload("res://assets/sounds/boss_battle_theme.wav")
 const HEAL_POTION_SCENE := preload("res://ItemCollectable/HealPotion.tscn")
 const SPEED_BOOST_SCENE := preload("res://ItemCollectable/SpeedBoost.tscn")
+const GUARDIAN_ENEMY_SCENE := preload("res://scenes/guardian_enemy.tscn")
 
 @export var arena_bounds: Rect2 = Rect2(96.0, 96.0, 576.0, 384.0)
 @export var kills_for_white_light: int = 5
@@ -125,6 +126,8 @@ func _connect_signals() -> void:
 			boss.summoned_enemies.connect(_on_boss_summoned_enemies)
 		if not boss.immune_hit_blocked.is_connected(_on_boss_immune_hit_blocked):
 			boss.immune_hit_blocked.connect(_on_boss_immune_hit_blocked)
+		if boss.has_signal("phase_2_started") and not boss.phase_2_started.is_connected(_on_boss_phase_2_started):
+			boss.phase_2_started.connect(_on_boss_phase_2_started)
 
 	if player:
 		if not player.white_light_activated.is_connected(_on_player_white_light_activated):
@@ -206,7 +209,8 @@ func _run_intro_cutscene() -> void:
 func _on_boss_summoned_enemies(enemies: Array[Node2D]) -> void:
 	for enemy in enemies:
 		_register_orc_enemy(enemy)
-	_show_status_banner("Orc Boss summoned %d Orcs!" % enemies.size(), 2.0)
+	var label_name := "Guardians" if (boss and "current_phase" in boss and int(boss.current_phase) >= 2) else "Orcs"
+	_show_status_banner("Orc Boss summoned %d %s!" % [enemies.size(), label_name], 2.0)
 
 func _register_orc_enemy(enemy: Node2D) -> void:
 	if not is_instance_valid(enemy):
@@ -218,6 +222,8 @@ func _register_orc_enemy(enemy: Node2D) -> void:
 
 func _on_orc_enemy_died(enemy: Node2D) -> void:
 	if _boss_is_dead or not is_instance_valid(enemy):
+		return
+	if (boss and "current_phase" in boss and int(boss.current_phase) >= 2) or enemy.is_in_group("guardian_enemy"):
 		return
 	var eid := enemy.get_instance_id()
 	if _counted_enemy_ids.has(eid):
@@ -269,6 +275,87 @@ func _on_player_white_light_activated(_duration: float) -> void:
 func _on_player_white_light_ended() -> void:
 	if _white_light_label:
 		_white_light_label.visible = false
+
+func _on_boss_phase_2_started() -> void:
+	if _boss_is_dead or not is_inside_tree():
+		return
+	if player:
+		if player.has_method("clear_white_light"):
+			player.clear_white_light()
+		if player.has_method("set_cutscene_locked"):
+			player.set_cutscene_locked(true)
+
+	_show_status_banner("The Orc Boss defence dropped to 50", 4.5)
+
+	# 1. Freeze existing orcs and slowly turn them black (1.2s)
+	var parent_node := get_parent()
+	var replace_positions: Array[Vector2] = []
+	for node in get_tree().get_nodes_in_group("enemy"):
+		if not is_instance_valid(node) or not node.is_inside_tree() or node.is_queued_for_deletion():
+			continue
+		if node == boss or node.is_in_group("orc_boss") or node.is_in_group("guardian_enemy"):
+			continue
+		if "is_dead" in node and bool(node.is_dead):
+			continue
+		replace_positions.append((node as Node2D).global_position)
+		if "is_dead" in node:
+			node.is_dead = true
+		node.set_physics_process(false)
+		var col := node.get_node_or_null("CollisionShape2D") as CollisionShape2D
+		if col:
+			col.set_deferred("disabled", true)
+		var tw := node.create_tween()
+		tw.tween_property(node, "modulate", Color(0.04, 0.04, 0.04, 1.0), 1.2)
+		tw.tween_callback(node.queue_free)
+
+	# 2. Boss blinks red 3 times (not too fast: 0.35s to red, 0.35s back = 2.1s total)
+	if boss and is_inside_tree():
+		var boss_sprite := boss.get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
+		var blink_target: CanvasItem = boss_sprite if boss_sprite else boss
+		var blink_tw := create_tween()
+		for _i in range(3):
+			blink_tw.tween_property(blink_target, "modulate", Color(2.0, 0.25, 0.25, 1.0), 0.35)
+			blink_tw.tween_property(blink_target, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.35)
+		await blink_tw.finished
+	else:
+		await get_tree().create_timer(1.3).timeout
+
+	if not is_inside_tree() or _boss_is_dead:
+		return
+
+	# 3. Spawn Guardians in place of old orcs (start black, slowly fade to normal 1.2s)
+	if replace_positions.size() > 0:
+		for pos in replace_positions:
+			if not parent_node:
+				continue
+			var guardian := GUARDIAN_ENEMY_SCENE.instantiate() as Node2D
+			if not guardian:
+				continue
+			parent_node.add_child(guardian)
+			guardian.global_position = pos
+			guardian.add_to_group("summoned_orc")
+			guardian.add_to_group("guardian_enemy")
+			if "detection_radius" in guardian:
+				guardian.detection_radius = maxf(float(guardian.detection_radius), 450.0)
+			_register_orc_enemy(guardian)
+			guardian.set_physics_process(false)
+			guardian.modulate = Color(0.04, 0.04, 0.04, 1.0)
+			var g_tw := guardian.create_tween()
+			g_tw.tween_property(guardian, "modulate", Color(1.0, 1.0, 1.0, 1.0), 1.2)
+			g_tw.tween_callback(func():
+				if is_instance_valid(guardian):
+					guardian.set_physics_process(true)
+			)
+		await get_tree().create_timer(1.25).timeout
+
+	if not is_inside_tree() or _boss_is_dead:
+		return
+
+	# 4. Unfreeze player and resume Boss Phase 2
+	if player and player.has_method("set_cutscene_locked"):
+		player.set_cutscene_locked(false)
+	if boss and boss.has_method("resume_phase_2"):
+		boss.resume_phase_2()
 
 func _on_boss_died() -> void:
 	_boss_is_dead = true
