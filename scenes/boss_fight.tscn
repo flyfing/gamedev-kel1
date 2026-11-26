@@ -696,6 +696,7 @@ position_smoothing_speed = 8.0
 
 [node name="orc_boss" parent="." unique_id=155080144 instance=ExtResource("20_boss")]
 position = Vector2(384, 176)
+max_health = 30
 
 [node name="HealPotion1" parent="." unique_id=358539825 instance=ExtResource("22_heal")]
 position = Vector2(240, 444)

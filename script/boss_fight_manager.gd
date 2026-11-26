@@ -285,11 +285,11 @@ func _on_boss_phase_2_started() -> void:
 		if player.has_method("set_cutscene_locked"):
 			player.set_cutscene_locked(true)
 
-	_show_status_banner("The Orc Boss defence dropped to 50", 4.5)
+	_show_status_banner("The Orc Boss defence dropped to 50", 5.5)
 
-	# 1. Freeze existing orcs and slowly turn them black (1.2s)
+	# 1. Freeze all alive enemies immediately (do NOT transform them yet)
 	var parent_node := get_parent()
-	var replace_positions: Array[Vector2] = []
+	var old_orcs: Array[Node2D] = []
 	for node in get_tree().get_nodes_in_group("enemy"):
 		if not is_instance_valid(node) or not node.is_inside_tree() or node.is_queued_for_deletion():
 			continue
@@ -297,18 +297,42 @@ func _on_boss_phase_2_started() -> void:
 			continue
 		if "is_dead" in node and bool(node.is_dead):
 			continue
-		replace_positions.append((node as Node2D).global_position)
+		old_orcs.append(node as Node2D)
 		if "is_dead" in node:
 			node.is_dead = true
 		node.set_physics_process(false)
 		var col := node.get_node_or_null("CollisionShape2D") as CollisionShape2D
 		if col:
 			col.set_deferred("disabled", true)
-		var tw := node.create_tween()
-		tw.tween_property(node, "modulate", Color(0.04, 0.04, 0.04, 1.0), 1.2)
-		tw.tween_callback(node.queue_free)
 
-	# 2. Boss blinks red 3 times (not too fast: 0.35s to red, 0.35s back = 2.1s total)
+	# 2. Darken everything except Boss and Player
+	var orig_boss_z := boss.z_index if boss else 0
+	var orig_player_z := player.z_index if player else 0
+	if boss:
+		boss.z_index = 100
+	if player:
+		player.z_index = 100
+
+	var dark_overlay: ColorRect = null
+	if parent_node:
+		dark_overlay = ColorRect.new()
+		dark_overlay.name = "Phase2DarkOverlay"
+		dark_overlay.color = Color(0.0, 0.0, 0.0, 0.0)
+		dark_overlay.position = Vector2(-1000.0, -1000.0)
+		dark_overlay.size = Vector2(3000.0, 3000.0)
+		dark_overlay.z_index = 50
+		dark_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		parent_node.add_child(dark_overlay)
+		var dark_in := create_tween()
+		dark_in.tween_property(dark_overlay, "color:a", 0.85, 0.6)
+		await dark_in.finished
+
+	if not is_inside_tree() or _boss_is_dead:
+		if is_instance_valid(dark_overlay):
+			dark_overlay.queue_free()
+		return
+
+	# 3. Boss blinks red 3 times while surroundings are dark
 	if boss and is_inside_tree():
 		var boss_sprite := boss.get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
 		var blink_target: CanvasItem = boss_sprite if boss_sprite else boss
@@ -317,14 +341,42 @@ func _on_boss_phase_2_started() -> void:
 			blink_tw.tween_property(blink_target, "modulate", Color(2.0, 0.25, 0.25, 1.0), 0.35)
 			blink_tw.tween_property(blink_target, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.35)
 		await blink_tw.finished
-	else:
-		await get_tree().create_timer(1.3).timeout
+
+	if not is_inside_tree() or _boss_is_dead:
+		if is_instance_valid(dark_overlay):
+			dark_overlay.queue_free()
+		return
+
+	# 4. Lift darkening overlay before transforming minions
+	if is_instance_valid(dark_overlay):
+		var dark_out := create_tween()
+		dark_out.tween_property(dark_overlay, "color:a", 0.0, 0.6)
+		await dark_out.finished
+		if is_instance_valid(dark_overlay):
+			dark_overlay.queue_free()
+
+	if boss and is_instance_valid(boss):
+		boss.z_index = orig_boss_z
+	if player and is_instance_valid(player):
+		player.z_index = orig_player_z
 
 	if not is_inside_tree() or _boss_is_dead:
 		return
 
-	# 3. Spawn Guardians in place of old orcs (start black, slowly fade to normal 1.2s)
+	# 5. Now (after darkening is gone) slowly turn old orcs black, then replace with Guardians
+	var replace_positions: Array[Vector2] = []
+	for orc in old_orcs:
+		if not is_instance_valid(orc):
+			continue
+		replace_positions.append(orc.global_position)
+		var tw := orc.create_tween()
+		tw.tween_property(orc, "modulate", Color(0.04, 0.04, 0.04, 1.0), 1.0)
+		tw.tween_callback(orc.queue_free)
+
 	if replace_positions.size() > 0:
+		await get_tree().create_timer(1.05).timeout
+		if not is_inside_tree() or _boss_is_dead:
+			return
 		for pos in replace_positions:
 			if not parent_node:
 				continue
@@ -351,7 +403,7 @@ func _on_boss_phase_2_started() -> void:
 	if not is_inside_tree() or _boss_is_dead:
 		return
 
-	# 4. Unfreeze player and resume Boss Phase 2
+	# 6. Unfreeze player and resume Boss Phase 2
 	if player and player.has_method("set_cutscene_locked"):
 		player.set_cutscene_locked(false)
 	if boss and boss.has_method("resume_phase_2"):
