@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://c5vxqerf18nm1" path="res://scenes/treeFire.tscn" id="6_fire"]
 [ext_resource type="PackedScene" uid="uid://d1tem2p1ckup3" path="res://scenes/item_pickup.tscn" id="7_pickup"]
 [ext_resource type="Script" uid="uid://bldh4s5bool35" path="res://script/boss_gate.gd" id="8_gate_script"]
+[ext_resource type="Script" uid="uid://cdat3daqkcm5e" path="res://script/area_bgm.gd" id="9_area_bgm"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_5lvls"]
 texture = ExtResource("1_5lvls")
@@ -306,3 +307,7 @@ pickup_amount = 2
 position = Vector2(2224, 912)
 item_id = "speed_potion"
 item_name = "Speed Potion"
+
+[node name="AreaBgm" type="Node" parent="." unique_id=1850005070]
+script = ExtResource("9_area_bgm")
+bgm_path = "res://assets/sounds/area5_bgm.mp3"
