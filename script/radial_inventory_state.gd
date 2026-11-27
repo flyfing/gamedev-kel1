@@ -92,6 +92,19 @@ func find_stackable_slot(item_id: String) -> int:
 			return i
 	return -1
 
+func is_sword_item(item: RadialItemData) -> bool:
+	if item == null:
+		return false
+	return item.id == "sword" or item.id == "mighty_sword" or item.item_type == RadialItemData.ItemType.MELEE
+
+func find_sword_slot() -> int:
+	if active_index >= 0 and active_index < slots.size() and is_sword_item(slots[active_index]):
+		return active_index
+	for i in range(slots.size()):
+		if is_sword_item(slots[i]):
+			return i
+	return -1
+
 func cycle_slot(step: int) -> void:
 	var n := slots.size()
 	if n == 0 or step == 0:
@@ -135,7 +148,26 @@ func claim_item_amount(item_data: RadialItemData, auto_focus: bool = false) -> i
 	if item_data == null:
 		return 0
 	
-	# 1. Jika item bertipe stackable/consumable & sudah ada di slot, tambah hingga batas max_count (10)
+	# 1. Jika mengambil sword biasa atau mighty_sword, hapus/gantikan sword lama di slot yang sama (cegah duplicate sword)
+	if is_sword_item(item_data):
+		var sword_idx := find_sword_slot()
+		if sword_idx >= 0:
+			for i in range(slots.size()):
+				if i != sword_idx and is_sword_item(slots[i]):
+					slots[i] = null
+					slot_state_changed.emit(i, null)
+			var replaced_sword := item_data.duplicate_item()
+			replaced_sword.unlocked = true
+			slots[sword_idx] = replaced_sword
+			slot_state_changed.emit(sword_idx, replaced_sword)
+			item_claimed.emit(sword_idx, replaced_sword, false, 1)
+			if sword_idx == active_index:
+				active_slot_changed.emit(active_index, replaced_sword)
+			elif auto_focus or get_active_item() == null:
+				select_slot(sword_idx)
+			return 1
+	
+	# 2. Jika item bertipe stackable/consumable & sudah ada di slot, tambah hingga batas max_count (10)
 	if item_data.item_type == RadialItemData.ItemType.CONSUMABLE:
 		var stack_idx := find_stackable_slot(item_data.id)
 		if stack_idx >= 0:
