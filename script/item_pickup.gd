@@ -162,7 +162,7 @@ func build_item_data() -> RadialItemData:
 			var bm_name := item_name if not item_name.is_empty() else "Bom Api"
 			return RadialItemData.create("bomb", bm_name, RadialItemData.ItemType.COOLDOWN, tex, -1, 4.0, 30, 0)
 		"lantern":
-			var l_name := item_name if not item_name.is_empty() else "Lentera Jiwa"
+			var l_name := item_name if not item_name.is_empty() else "Lentera Jawa"
 			return RadialItemData.create("lantern", l_name, RadialItemData.ItemType.TOGGLE, tex, -1, 0.0, 0, 0)
 	return null
 
