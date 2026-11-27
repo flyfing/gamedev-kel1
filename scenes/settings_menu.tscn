@@ -142,6 +142,42 @@ corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_step_normal"]
+bg_color = Color(0.701961, 0.490196, 0.321569, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(0.117647, 0.0666667, 0.0352941, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_step_hover"]
+bg_color = Color(0.788235, 0.568627, 0.392157, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(0.117647, 0.0666667, 0.0352941, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_step_pressed"]
+bg_color = Color(0.560784, 0.376471, 0.231373, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.117647, 0.0666667, 0.0352941, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_controls_pill"]
 content_margin_left = 14.0
 content_margin_top = 8.0
@@ -264,7 +300,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="SettingsPanel" type="PanelContainer" parent="CenterContainer"]
-custom_minimum_size = Vector2(540, 0)
+custom_minimum_size = Vector2(580, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
@@ -331,13 +367,13 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_rivet")
 [node name="MarginContainer" type="MarginContainer" parent="CenterContainer/SettingsPanel"]
 layout_mode = 2
 theme_override_constants/margin_left = 30
-theme_override_constants/margin_top = 24
+theme_override_constants/margin_top = 20
 theme_override_constants/margin_right = 30
-theme_override_constants/margin_bottom = 26
+theme_override_constants/margin_bottom = 22
 
 [node name="MainVBox" type="VBoxContainer" parent="CenterContainer/SettingsPanel/MarginContainer"]
 layout_mode = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 14
 
 [node name="HeaderHBox" type="HBoxContainer" parent="CenterContainer/SettingsPanel/MarginContainer/MainVBox"]
 layout_mode = 2
@@ -370,7 +406,91 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_inner_card")
 
 [node name="RowsVBox" type="VBoxContainer" parent="CenterContainer/SettingsPanel/MarginContainer/MainVBox/InnerCard"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 10
+
+[node name="VolumeRow" type="HBoxContainer" parent="CenterContainer/SettingsPanel/MarginContainer/MainVBox/InnerCard/RowsVBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="LabelVBox" type="VBoxContainer" parent="CenterContainer/SettingsPanel/MarginContainer/MainVBox/InnerCard/RowsVBox/VolumeRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Title" type="Label" parent="CenterContainer/SettingsPanel/MarginContainer/MainVBox/InnerCard/RowsVBox/VolumeRow/LabelVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.960784, 0.878431, 1)
+theme_override_font_sizes/font_size = 16
+text = "Volume Suara"
+
+[node name="Desc" type="Label" parent="CenterContainer/SettingsPanel/MarginContainer/MainVBox/InnerCard/RowsVBox/VolumeRow/LabelVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.796078, 0.709804, 0.596078, 1)
+theme_override_font_sizes/font_size = 12
+text = "Atur besar kecil suara musik & efek"
+
+[node name="VolumeControls" type="HBoxContainer" parent="CenterContainer/SettingsPanel/MarginContainer/MainVBox/InnerCard/RowsVBox/VolumeRow"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 6
+
+[node name="VolumeDownButton" type="Button" parent="CenterContainer/SettingsPanel/MarginContainer/MainVBox/InnerCard/RowsVBox/VolumeRow/VolumeControls"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_vertical = 4
+tooltip_text = "Kecilkan suara"
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.117647, 0.0666667, 0.0352941, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxFlat_step_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_step_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_step_hover")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
+text = "-"
+
+[node name="VolumeSlider" type="HSlider" parent="CenterContainer/SettingsPanel/MarginContainer/MainVBox/InnerCard/RowsVBox/VolumeRow/VolumeControls"]
+custom_minimum_size = Vector2(116, 24)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_icons/grabber = ExtResource("3_grabber")
+theme_override_icons/grabber_highlight = ExtResource("3_grabber")
+theme_override_styles/slider = SubResource("StyleBoxFlat_slider_bg")
+theme_override_styles/grabber_area = SubResource("StyleBoxFlat_slider_fill")
+theme_override_styles/grabber_area_highlight = SubResource("StyleBoxFlat_slider_fill_hi")
+max_value = 100.0
+step = 1.0
+value = 100.0
+
+[node name="VolumeUpButton" type="Button" parent="CenterContainer/SettingsPanel/MarginContainer/MainVBox/InnerCard/RowsVBox/VolumeRow/VolumeControls"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_vertical = 4
+tooltip_text = "Besarkan suara"
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.117647, 0.0666667, 0.0352941, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxFlat_step_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_step_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_step_hover")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
+text = "+"
+
+[node name="VolumeValueLabel" type="Label" parent="CenterContainer/SettingsPanel/MarginContainer/MainVBox/InnerCard/RowsVBox/VolumeRow/VolumeControls"]
+custom_minimum_size = Vector2(48, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.847059, 0.4, 1)
+theme_override_colors/font_outline_color = Color(0.117647, 0.0666667, 0.0352941, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 15
+text = "100%"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Sep0" type="HSeparator" parent="CenterContainer/SettingsPanel/MarginContainer/MainVBox/InnerCard/RowsVBox"]
+layout_mode = 2
+theme_override_styles/separator = SubResource("StyleBoxFlat_sep")
 
 [node name="AutoHealRow" type="HBoxContainer" parent="CenterContainer/SettingsPanel/MarginContainer/MainVBox/InnerCard/RowsVBox"]
 layout_mode = 2

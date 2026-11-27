@@ -13,7 +13,7 @@ signal credits_pressed
 
 @export_group("Navigation")
 ## Scene tujuan ketika tombol PLAY ditekan
-@export_file("*.tscn") var play_target_scene: String = "res://scenes/boss_fight.tscn"
+@export_file("*.tscn") var play_target_scene: String = "res://scenes/area1.tscn"
 
 @export_group("Audio")
 ## Musik background untuk Main Menu (otomatis loop)

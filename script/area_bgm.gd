@@ -11,6 +11,7 @@ var _tween: Tween = null
 var _is_stopped: bool = false
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_connect_signals()
 	_start_bgm()
 
@@ -50,6 +51,7 @@ func _start_bgm() -> void:
 		_player = AudioStreamPlayer.new()
 		_player.name = "BgmStreamPlayer"
 		add_child(_player)
+	_player.process_mode = Node.PROCESS_MODE_ALWAYS
 	
 	_player.stream = stream
 	if not _player.finished.is_connected(_on_bgm_finished):
@@ -61,6 +63,7 @@ func _start_bgm() -> void:
 		if _tween and _tween.is_valid():
 			_tween.kill()
 		_tween = create_tween()
+		_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 		_tween.tween_property(_player, "volume_db", bgm_volume_db, fade_in_duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	else:
 		_player.volume_db = bgm_volume_db

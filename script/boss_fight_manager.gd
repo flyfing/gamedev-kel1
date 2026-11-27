@@ -323,6 +323,7 @@ func _play_boss_battle_theme() -> void:
 		_bgm_player.name = "BossBattleThemePlayer"
 		_bgm_player.stream = BOSS_BATTLE_THEME
 		add_child(_bgm_player)
+	_bgm_player.process_mode = Node.PROCESS_MODE_ALWAYS
 	if not _bgm_player.finished.is_connected(_on_bgm_finished):
 		_bgm_player.finished.connect(_on_bgm_finished)
 	if not _bgm_player.playing and not _boss_is_dead:
