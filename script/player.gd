@@ -34,6 +34,7 @@ var is_auto_healing: bool = false
 var is_burned: bool = false
 var _burn_tween: Tween = null
 var _flash_tween: Tween = null
+var _lunge_tween: Tween = null
 var _base_speed: float = -1.0
 var is_speed_boosted: bool = false
 var _speed_boost_tween: Tween = null
@@ -219,6 +220,13 @@ func get_facing_direction() -> Vector2:
 	else:
 		return Vector2.UP if last_direction.y < 0.0 else Vector2.DOWN
 
+func get_cursor_attack_direction() -> Vector2:
+	if is_inside_tree() and get_viewport():
+		var to_mouse := get_global_mouse_position() - global_position
+		if to_mouse.length_squared() > 0.001:
+			return to_mouse.normalized()
+	return get_facing_direction()
+
 func set_facing_direction(dir: Vector2) -> void:
 	if dir == Vector2.ZERO:
 		return
@@ -263,8 +271,10 @@ func is_target_in_attack_sector(target: Node2D, attack_dir: Vector2) -> bool:
 		return true
 	
 	# Verifikasi sudut terhadap arah hadap serangan (facing)
+	if attack_dir == Vector2.ZERO:
+		attack_dir = get_facing_direction()
 	var dir_to_target = to_target.normalized()
-	var dot = attack_dir.dot(dir_to_target)
+	var dot = attack_dir.normalized().dot(dir_to_target)
 	var min_dot = cos(deg_to_rad(attack_arc_angle * 0.5))
 	
 	return dot >= min_dot
@@ -280,9 +290,12 @@ func attack() -> void:
 		return
 	
 	can_attack = false
-	var facing = get_facing_direction()
+	is_attacking_anim = true
+	velocity = Vector2.ZERO
+	var facing := get_cursor_attack_direction()
 	last_direction = facing
 	slash_dir = facing
+	update_animation(Vector2.ZERO)
 	
 	var current_cd := get_active_attack_cooldown()
 	print("[Player] Menyerang ke arah %s! (Cooldown %.1fs)" % [facing, current_cd])
@@ -302,12 +315,22 @@ func attack() -> void:
 	# Matikan hitbox setelah durasi ayunan tebasan selesai
 	if is_inside_tree():
 		get_tree().create_timer(attack_active_duration).timeout.connect(func():
+			if not is_instance_valid(self):
+				return
 			_set_hitbox_active(false)
 			_damaged_targets_current_swing.clear()
+			_update_attack_hitbox(get_facing_direction())
+		)
+		var attack_freeze_duration := maxf(attack_active_duration, 0.2)
+		get_tree().create_timer(attack_freeze_duration).timeout.connect(func():
+			if not is_instance_valid(self):
+				return
+			is_attacking_anim = false
 		)
 	else:
 		_set_hitbox_active(false)
 		_damaged_targets_current_swing.clear()
+		is_attacking_anim = false
 	
 	# Jalankan cooldown timer
 	if attack_timer and attack_timer.is_inside_tree():
@@ -355,8 +378,8 @@ func _on_attack_area_body_entered(body: Node2D) -> void:
 		return
 	if _damaged_targets_current_swing.has(body):
 		return
-	var facing = get_facing_direction()
-	if is_target_in_attack_sector(body, facing):
+	var attack_dir := slash_dir if slash_dir != Vector2.ZERO else get_facing_direction()
+	if is_target_in_attack_sector(body, attack_dir):
 		var dmg := get_active_attack_damage()
 		_damaged_targets_current_swing.append(body)
 		if body.has_method("take_damage"):
@@ -374,16 +397,20 @@ func _play_attack_visual(direction: Vector2) -> void:
 	
 	# Animasi lunge kecil ke arah pukulan
 	if animated_sprite:
-		var tween = create_tween()
+		if _lunge_tween and _lunge_tween.is_valid():
+			_lunge_tween.kill()
+		_lunge_tween = create_tween()
 		var orig_pos = Vector2.ZERO
 		var lunge_offset = direction * 8.0
-		tween.tween_property(animated_sprite, "position", lunge_offset, 0.08)
-		tween.tween_property(animated_sprite, "position", orig_pos, 0.12)
+		_lunge_tween.tween_property(animated_sprite, "position", lunge_offset, 0.08)
+		_lunge_tween.tween_property(animated_sprite, "position", orig_pos, 0.12)
 	
 	# Efek tebasan grafis singkat
 	slash_draw = true
 	queue_redraw()
 	get_tree().create_timer(attack_active_duration).timeout.connect(func():
+		if not is_instance_valid(self):
+			return
 		slash_draw = false
 		queue_redraw()
 	)
@@ -652,6 +679,13 @@ func _restore_sprite_modulate() -> void:
 
 func _physics_process(delta: float) -> void:
 	if is_input_locked or current_health <= 0:
+		is_attacking_anim = false
+		velocity = Vector2.ZERO
+		move_and_slide()
+		update_animation(Vector2.ZERO)
+		return
+
+	if is_attacking_anim:
 		velocity = Vector2.ZERO
 		move_and_slide()
 		update_animation(Vector2.ZERO)
@@ -667,7 +701,8 @@ func _physics_process(delta: float) -> void:
 	
 	move_and_slide()
 	update_animation(direction)
-	_update_attack_hitbox(get_facing_direction())
+	if not is_hitbox_active:
+		_update_attack_hitbox(get_facing_direction())
 
 func get_input_direction() -> Vector2:
 	var dir := Vector2.ZERO
