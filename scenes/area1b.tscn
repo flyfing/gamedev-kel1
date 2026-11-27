@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" uid="uid://c5vxqerf18nm1" path="res://scenes/treeFire.tscn" id="11_mtxcv"]
 [ext_resource type="PackedScene" uid="uid://d1tem2p1ckup3" path="res://scenes/item_pickup.tscn" id="12_pickup"]
 [ext_resource type="Texture2D" uid="uid://buvcnirjcvi8h" path="res://assets/images/map/tileset_5levels/five_level_tileset_32x32.png" id="13_5lvls"]
+[ext_resource type="AudioStream" uid="uid://cwjuc8nc8u1oj" path="res://assets/sounds/music2.mp3" id="14_ts2cw"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_vecsp"]
 texture = ExtResource("1_s6n0d")
@@ -688,3 +689,6 @@ item_id = "bomb"
 position = Vector2(1856, 1408)
 item_id = "speed_potion"
 item_name = "Speed Potion"
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=175417649]
+stream = ExtResource("14_ts2cw")
