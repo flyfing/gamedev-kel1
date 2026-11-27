@@ -1384,10 +1384,6 @@ position = Vector2(1760, 864)
 [node name="OrcEnemy2" parent="." unique_id=1305140602 instance=ExtResource("10_314p5")]
 position = Vector2(2336, 1088)
 
-[node name="PickupSword" parent="." unique_id=35918953 instance=ExtResource("12_pickup")]
-position = Vector2(448, 1280)
-item_id = "sword"
-
 [node name="PickupHealPotion" parent="." unique_id=1903719061 instance=ExtResource("12_pickup")]
 position = Vector2(512, 1216)
 item_name = "Heal Potion"
