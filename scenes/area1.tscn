@@ -1,4 +1,4 @@
-[gd_scene format=4 uid="uid://lxp243xm0ow4"]
+[gd_scene format=4 uid="uid://dlr7xcvaphe5t"]
 
 [ext_resource type="Texture2D" uid="uid://0nto4443mi1v" path="res://assets/images/map/dirt_alpha_32x32_a.png" id="1_s6n0d"]
 [ext_resource type="Texture2D" uid="uid://cdpanotb8vrxv" path="res://assets/images/map/grass_alpha_32x32_a.png" id="2_rl8ph"]
@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" path="res://scenes/orc_enemy.tscn" id="10_314p5"]
 [ext_resource type="PackedScene" uid="uid://d1tem2p1ckup3" path="res://scenes/item_pickup.tscn" id="12_pickup"]
 [ext_resource type="Texture2D" uid="uid://buvcnirjcvi8h" path="res://assets/images/map/tileset_5levels/five_level_tileset_32x32.png" id="13_5lvls"]
+[ext_resource type="AudioStream" uid="uid://dcej188rahsx2" path="res://assets/sounds/music1.mp3" id="13_gk45v"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_vecsp"]
 texture = ExtResource("1_s6n0d")
@@ -1400,3 +1401,6 @@ item_name = "Speed Potion"
 [node name="PickupLantern" parent="." unique_id=244451667 instance=ExtResource("12_pickup")]
 position = Vector2(2592, 800)
 item_id = "lantern"
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1761496693]
+stream = ExtResource("13_gk45v")
