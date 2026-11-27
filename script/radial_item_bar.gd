@@ -35,6 +35,7 @@ signal potion_hold_completed(item: RadialItemData)
 @onready var arc_anchor: Control = $RootControl/ArcAnchor
 @onready var slots_container: Control = $RootControl/ArcAnchor/SlotsContainer
 @onready var toast_label: Label = get_node_or_null("RootControl/ArcAnchor/ClaimToastLabel") as Label
+@onready var bottom_drawer: HotbarAssignDrawer = get_node_or_null("RootControl/BottomAssignDrawer") as HotbarAssignDrawer
 
 ## State inventaris yang terpisah penuh dari rendering
 var inventory_state: RadialInventoryState = RadialInventoryState.new()
@@ -78,7 +79,21 @@ func _ready() -> void:
 		toast_label.modulate.a = 0.0
 	_build_slot_widgets()
 	_layout_slots_immediate()
+	_setup_bottom_drawer()
 	_find_and_bind_player()
+
+func _setup_bottom_drawer() -> void:
+	if bottom_drawer == null and root_control != null:
+		bottom_drawer = root_control.get_node_or_null("BottomAssignDrawer") as HotbarAssignDrawer
+		if bottom_drawer == null:
+			bottom_drawer = HotbarAssignDrawer.new()
+			root_control.add_child(bottom_drawer)
+	if bottom_drawer != null:
+		bottom_drawer.bind_inventory_state(inventory_state)
+
+func toggle_bottom_drawer() -> void:
+	if bottom_drawer != null:
+		bottom_drawer.toggle_drawer()
 
 func _find_and_bind_player() -> void:
 	var parent := get_parent()
@@ -264,6 +279,10 @@ func _unhandled_input(event: InputEvent) -> void:
 					return
 				KEY_5:
 					select_slot(4)
+					get_viewport().set_input_as_handled()
+					return
+				KEY_TAB, KEY_B:
+					toggle_bottom_drawer()
 					get_viewport().set_input_as_handled()
 					return
 

@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3 uid="uid://crad1a1b2r3h4"]
+[gd_scene load_steps=3 format=3 uid="uid://crad1a1b2r3h4"]
 
 [ext_resource type="Script" path="res://script/radial_item_bar.gd" id="1_radial"]
+[ext_resource type="Script" path="res://script/hotbar_assign_drawer.gd" id="2_drawer"]
 
 [node name="RadialItemBarUI" type="CanvasLayer"]
 layer = 10
@@ -49,3 +50,16 @@ theme_override_font_sizes/font_size = 12
 text = "+ Item"
 horizontal_alignment = 2
 vertical_alignment = 1
+
+[node name="BottomAssignDrawer" type="Control" parent="RootControl"]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("2_drawer")

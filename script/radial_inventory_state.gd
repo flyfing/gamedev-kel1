@@ -9,6 +9,7 @@ signal empty_slot_rejected(slot_index: int)
 signal item_used(index: int, item: RadialItemData)
 signal item_use_blocked(index: int, item: RadialItemData, reason: String)
 signal slot_state_changed(index: int, item: RadialItemData)
+signal slots_swapped(index_a: int, index_b: int)
 signal item_claimed(index: int, item: RadialItemData, was_stacked: bool, added_amount: int)
 signal claim_failed(item: RadialItemData, reason: String)
 
@@ -57,6 +58,19 @@ func find_first_empty_slot() -> int:
 		if slots[i] == null:
 			return i
 	return -1
+
+func get_empty_slot_indices() -> Array[int]:
+	var empty_indices: Array[int] = []
+	for i in range(slots.size()):
+		if slots[i] == null:
+			empty_indices.append(i)
+	return empty_indices
+
+func find_random_empty_slot() -> int:
+	var empty_indices := get_empty_slot_indices()
+	if empty_indices.is_empty():
+		return -1
+	return empty_indices[randi() % empty_indices.size()]
 
 func find_nearest_available_slot(from_index: int) -> int:
 	var n := slots.size()
@@ -140,8 +154,8 @@ func claim_item_amount(item_data: RadialItemData, auto_focus: bool = false) -> i
 				select_slot(stack_idx)
 			return added
 	
-	# 2. Cari slot kosong paling awal
-	var empty_idx := find_first_empty_slot()
+	# 2. Kumpulkan semua slot kosong dan pilih satu secara acak (random auto-assign)
+	var empty_idx := find_random_empty_slot()
 	if empty_idx == -1:
 		claim_failed.emit(item_data, "Slot Penuh")
 		return 0
@@ -159,6 +173,33 @@ func claim_item_amount(item_data: RadialItemData, auto_focus: bool = false) -> i
 	if auto_focus or get_active_item() == null:
 		select_slot(empty_idx)
 	return added_initial
+
+func swap_slots(index_a: int, index_b: int) -> bool:
+	var n := slots.size()
+	if index_a < 0 or index_a >= n or index_b < 0 or index_b >= n or index_a == index_b:
+		return false
+	if slots[index_a] == null and slots[index_b] == null:
+		return false
+	
+	var temp := slots[index_a]
+	slots[index_a] = slots[index_b]
+	slots[index_b] = temp
+	
+	slot_state_changed.emit(index_a, slots[index_a])
+	slot_state_changed.emit(index_b, slots[index_b])
+	slots_swapped.emit(index_a, index_b)
+	
+	if active_index == index_a or active_index == index_b:
+		if slots[active_index] == null:
+			var other_idx := index_b if active_index == index_a else index_a
+			if slots[other_idx] != null and slots[other_idx].unlocked:
+				active_index = other_idx
+			else:
+				var fallback := find_nearest_available_slot(active_index)
+				if fallback >= 0:
+					active_index = fallback
+		active_slot_changed.emit(active_index, get_active_item())
+	return true
 
 func use_active_item() -> bool:
 	var item := get_active_item()
