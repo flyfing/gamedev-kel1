@@ -1,3 +1,4 @@
+@tool
 class_name Homescreen
 extends Control
 
@@ -52,10 +53,14 @@ var _is_starting_game: bool = false
 func _ready() -> void:
 	_setup_fonts()
 	_setup_signboard_and_button_decor()
-	_start_main_menu_bgm()
-	
 	call_deferred("_sync_pivots")
-	resized.connect(_sync_pivots)
+	if not resized.is_connected(_sync_pivots):
+		resized.connect(_sync_pivots)
+	
+	if Engine.is_editor_hint():
+		return
+	
+	_start_main_menu_bgm()
 	
 	_setup_button_hover(play_button, play_icon, false)
 	_setup_button_hover(settings_button, gear_icon, true)
@@ -72,6 +77,11 @@ func _ready() -> void:
 		credits_button.pressed.connect(_on_credits_pressed)
 
 func _process(delta: float) -> void:
+	if _foliage_back == null or not is_instance_valid(_foliage_back):
+		_setup_fonts()
+		_setup_signboard_and_button_decor()
+	if Engine.is_editor_hint():
+		return
 	if animate_title_float and sign_board and _sign_base_captured:
 		_float_time += delta
 		sign_board.position.y = _sign_base_y + sin(_float_time * 1.8) * 3.5
@@ -101,36 +111,61 @@ var _notch_overlays: Array[Control] = []
 
 func _setup_signboard_and_button_decor() -> void:
 	if sign_board:
-		_foliage_back = Control.new()
-		_foliage_back.name = "FoliageBack"
-		_foliage_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_foliage_back.draw.connect(_on_foliage_back_draw)
-		sign_board.add_child(_foliage_back)
-		sign_board.move_child(_foliage_back, 0)
+		_foliage_back = sign_board.get_node_or_null("FoliageBack") as Control
+		if not _foliage_back:
+			_foliage_back = Control.new()
+			_foliage_back.name = "FoliageBack"
+			_foliage_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			sign_board.add_child(_foliage_back, false, Node.INTERNAL_MODE_FRONT)
+		if not _foliage_back.draw.is_connected(_on_foliage_back_draw):
+			_foliage_back.draw.connect(_on_foliage_back_draw)
+		_foliage_back.queue_redraw()
 		
-		_wood_layer = Control.new()
-		_wood_layer.name = "WoodPlanksLayer"
-		_wood_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_wood_layer.draw.connect(_on_wood_layer_draw)
-		sign_board.add_child(_wood_layer)
-		sign_board.move_child(_wood_layer, 1)
+		_wood_layer = sign_board.get_node_or_null("WoodPlanksLayer") as Control
+		if not _wood_layer:
+			_wood_layer = Control.new()
+			_wood_layer.name = "WoodPlanksLayer"
+			_wood_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			sign_board.add_child(_wood_layer, false, Node.INTERNAL_MODE_FRONT)
+		if not _wood_layer.draw.is_connected(_on_wood_layer_draw):
+			_wood_layer.draw.connect(_on_wood_layer_draw)
+		_wood_layer.queue_redraw()
 		
 		_rivets_overlay = sign_board.get_node_or_null("RivetsOverlay") as Control
 		if _rivets_overlay:
-			_rivets_overlay.draw.connect(_on_rivets_overlay_draw)
+			if not _rivets_overlay.draw.is_connected(_on_rivets_overlay_draw):
+				_rivets_overlay.draw.connect(_on_rivets_overlay_draw)
 			_rivets_overlay.queue_redraw()
+		
+		if not sign_board.resized.is_connected(_refresh_decor_draw):
+			sign_board.resized.connect(_refresh_decor_draw)
 	
 	_notch_overlays.clear()
 	for btn in [play_button, settings_button, quit_button, credits_button]:
 		if btn:
-			var notch_overlay := Control.new()
-			notch_overlay.name = "CarvedNotchOverlay"
-			notch_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
-			notch_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var notch_overlay := btn.get_node_or_null("CarvedNotchOverlay") as Control
+			if not notch_overlay:
+				notch_overlay = Control.new()
+				notch_overlay.name = "CarvedNotchOverlay"
+				notch_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+				notch_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				btn.add_child(notch_overlay, false, Node.INTERNAL_MODE_BACK)
 			_notch_overlays.append(notch_overlay)
 			var idx := _notch_overlays.size() - 1
-			notch_overlay.draw.connect(_on_notch_overlay_draw.bind(idx, btn == credits_button))
-			btn.add_child(notch_overlay)
+			if not notch_overlay.draw.is_connected(_on_notch_overlay_draw):
+				notch_overlay.draw.connect(_on_notch_overlay_draw.bind(idx, btn == credits_button))
+			notch_overlay.queue_redraw()
+
+func _refresh_decor_draw() -> void:
+	if _foliage_back:
+		_foliage_back.queue_redraw()
+	if _wood_layer:
+		_wood_layer.queue_redraw()
+	if _rivets_overlay:
+		_rivets_overlay.queue_redraw()
+	for n in _notch_overlays:
+		if is_instance_valid(n):
+			n.queue_redraw()
 
 func _on_foliage_back_draw() -> void:
 	if _foliage_back:
