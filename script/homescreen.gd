@@ -12,7 +12,7 @@ signal credits_pressed
 
 @export_group("Navigation")
 ## Scene tujuan ketika tombol PLAY ditekan
-@export_file("*.tscn") var play_target_scene: String = "res://scenes/bossa_fight.tscn"
+@export_file("*.tscn") var play_target_scene: String = "res://scenes/boss_fight.tscn"
 
 @export_group("Audio")
 ## Musik background untuk Main Menu (otomatis loop)
@@ -51,6 +51,7 @@ var _is_starting_game: bool = false
 
 func _ready() -> void:
 	_setup_fonts()
+	_setup_signboard_and_button_decor()
 	_start_main_menu_bgm()
 	
 	call_deferred("_sync_pivots")
@@ -92,6 +93,223 @@ func _setup_fonts() -> void:
 	for lbl in [run_from_label, karhutla_label, play_label, settings_label, quit_label, credits_label]:
 		if lbl:
 			lbl.add_theme_font_override("font", bold_font)
+
+var _foliage_back: Control = null
+var _wood_layer: Control = null
+var _rivets_overlay: Control = null
+var _notch_overlays: Array[Control] = []
+
+func _setup_signboard_and_button_decor() -> void:
+	if sign_board:
+		_foliage_back = Control.new()
+		_foliage_back.name = "FoliageBack"
+		_foliage_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_foliage_back.draw.connect(_on_foliage_back_draw)
+		sign_board.add_child(_foliage_back)
+		sign_board.move_child(_foliage_back, 0)
+		
+		_wood_layer = Control.new()
+		_wood_layer.name = "WoodPlanksLayer"
+		_wood_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_wood_layer.draw.connect(_on_wood_layer_draw)
+		sign_board.add_child(_wood_layer)
+		sign_board.move_child(_wood_layer, 1)
+		
+		_rivets_overlay = sign_board.get_node_or_null("RivetsOverlay") as Control
+		if _rivets_overlay:
+			_rivets_overlay.draw.connect(_on_rivets_overlay_draw)
+			_rivets_overlay.queue_redraw()
+	
+	_notch_overlays.clear()
+	for btn in [play_button, settings_button, quit_button, credits_button]:
+		if btn:
+			var notch_overlay := Control.new()
+			notch_overlay.name = "CarvedNotchOverlay"
+			notch_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+			notch_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_notch_overlays.append(notch_overlay)
+			var idx := _notch_overlays.size() - 1
+			notch_overlay.draw.connect(_on_notch_overlay_draw.bind(idx, btn == credits_button))
+			btn.add_child(notch_overlay)
+
+func _on_foliage_back_draw() -> void:
+	if _foliage_back:
+		_draw_signboard_foliage_back(_foliage_back)
+
+func _on_wood_layer_draw() -> void:
+	if _wood_layer:
+		_draw_signboard_wood(_wood_layer)
+
+func _on_rivets_overlay_draw() -> void:
+	if _rivets_overlay:
+		_draw_signboard_brackets_and_vines(_rivets_overlay)
+
+func _on_notch_overlay_draw(idx: int, is_small: bool) -> void:
+	if idx >= 0 and idx < _notch_overlays.size() and is_instance_valid(_notch_overlays[idx]):
+		_draw_button_notches(_notch_overlays[idx], is_small)
+
+func _draw_leaf(canvas: Control, origin: Vector2, angle_deg: float, length: float, width: float, fill_col: Color, light_col: Color) -> void:
+	var rad := deg_to_rad(angle_deg)
+	var dir := Vector2(cos(rad), sin(rad))
+	var perp := Vector2(-dir.y, dir.x)
+	var tip := origin + dir * length
+	var mid1 := origin + dir * (length * 0.35)
+	var mid2 := origin + dir * (length * 0.68)
+	
+	var pts := PackedVector2Array([
+		origin,
+		mid1 + perp * (width * 0.55),
+		mid2 + perp * (width * 0.42),
+		tip,
+		mid2 - perp * (width * 0.42),
+		mid1 - perp * (width * 0.55)
+	])
+	var outline_col := Color("#172e0e")
+	canvas.draw_colored_polygon(pts, fill_col)
+	var top_half := PackedVector2Array([
+		origin,
+		mid1 + perp * (width * 0.52),
+		mid2 + perp * (width * 0.38),
+		tip
+	])
+	canvas.draw_colored_polygon(top_half, light_col)
+	for i in range(pts.size()):
+		canvas.draw_line(pts[i], pts[(i + 1) % pts.size()], outline_col, 2.5)
+	canvas.draw_line(origin + dir * 4.0, tip - dir * 4.0, Color("#244a16"), 1.6)
+
+func _draw_signboard_foliage_back(canvas: Control) -> void:
+	var sz := sign_board.size if sign_board else Vector2(476, 166)
+	var dark_green := Color("#3a8828")
+	var mid_green := Color("#52ab34")
+	var bright_green := Color("#6ec844")
+	
+	# Top-Left leaf cluster
+	_draw_leaf(canvas, Vector2(18, 22), -145.0, 46.0, 22.0, dark_green, mid_green)
+	_draw_leaf(canvas, Vector2(28, 12), -115.0, 44.0, 20.0, mid_green, bright_green)
+	_draw_leaf(canvas, Vector2(10, 36), -172.0, 42.0, 19.0, mid_green, bright_green)
+	_draw_leaf(canvas, Vector2(54, 10), -135.0, 34.0, 16.0, dark_green, mid_green)
+	
+	# Top-Right leaf cluster
+	_draw_leaf(canvas, Vector2(sz.x - 18, 22), -35.0, 46.0, 22.0, dark_green, mid_green)
+	_draw_leaf(canvas, Vector2(sz.x - 28, 12), -65.0, 44.0, 20.0, mid_green, bright_green)
+	_draw_leaf(canvas, Vector2(sz.x - 10, 36), -8.0, 42.0, 19.0, mid_green, bright_green)
+	_draw_leaf(canvas, Vector2(sz.x - 54, 10), -45.0, 34.0, 16.0, dark_green, mid_green)
+	
+	# Bottom-Left leaf cluster
+	_draw_leaf(canvas, Vector2(16, sz.y - 26), 155.0, 44.0, 20.0, dark_green, mid_green)
+	_draw_leaf(canvas, Vector2(26, sz.y - 12), 125.0, 44.0, 20.0, mid_green, bright_green)
+	_draw_leaf(canvas, Vector2(10, sz.y - 44), 178.0, 38.0, 17.0, mid_green, bright_green)
+	
+	# Bottom-Right leaf cluster
+	_draw_leaf(canvas, Vector2(sz.x - 16, sz.y - 26), 25.0, 44.0, 20.0, dark_green, mid_green)
+	_draw_leaf(canvas, Vector2(sz.x - 26, sz.y - 12), 55.0, 44.0, 20.0, mid_green, bright_green)
+	_draw_leaf(canvas, Vector2(sz.x - 10, sz.y - 44), 2.0, 38.0, 17.0, mid_green, bright_green)
+
+func _draw_signboard_wood(canvas: Control) -> void:
+	var sz := sign_board.size if sign_board else Vector2(476, 166)
+	var seam_col := Color("#261207")
+	var highlight_col := Color(0.52, 0.32, 0.18, 0.45)
+	var shadow_col := Color(0.20, 0.10, 0.04, 0.45)
+	
+	# 2 horizontal plank seams dividing the board into 3 wood planks
+	var y1 := sz.y * 0.34
+	var y2 := sz.y * 0.67
+	for y in [y1, y2]:
+		canvas.draw_line(Vector2(8, y), Vector2(sz.x - 8, y), seam_col, 3.0)
+		canvas.draw_line(Vector2(10, y + 2.5), Vector2(sz.x - 10, y + 2.5), highlight_col, 2.0)
+		canvas.draw_line(Vector2(10, y - 2.5), Vector2(sz.x - 10, y - 2.5), shadow_col, 2.0)
+	
+	# Subtle wood grain lines
+	canvas.draw_line(Vector2(42, 24), Vector2(180, 24), highlight_col, 2.0)
+	canvas.draw_line(Vector2(260, 40), Vector2(420, 40), shadow_col, 2.0)
+	canvas.draw_line(Vector2(50, y1 + 18), Vector2(210, y1 + 18), highlight_col, 2.0)
+	canvas.draw_line(Vector2(240, y2 + 22), Vector2(410, y2 + 22), highlight_col, 2.0)
+
+func _draw_l_bracket(canvas: Control, corner: Vector2, dir_x: float, dir_y: float) -> void:
+	var arm_len := 44.0
+	var arm_thick := 18.0
+	var outline := Color("#231107")
+	var gold_fill := Color("#d89c3a")
+	var gold_hi := Color("#f3ca74")
+	var gold_sh := Color("#9e691e")
+	
+	var pts := PackedVector2Array([
+		corner,
+		corner + Vector2(dir_x * arm_len, 0),
+		corner + Vector2(dir_x * arm_len, dir_y * arm_thick),
+		corner + Vector2(dir_x * arm_thick, dir_y * arm_thick),
+		corner + Vector2(dir_x * arm_thick, dir_y * arm_len),
+		corner + Vector2(0, dir_y * arm_len)
+	])
+	canvas.draw_colored_polygon(pts, gold_fill)
+	canvas.draw_line(pts[0] + Vector2(dir_x * 2, dir_y * 2), pts[1] + Vector2(-dir_x * 2, dir_y * 2), gold_hi, 2.5)
+	canvas.draw_line(pts[2], pts[3], gold_sh, 2.0)
+	for i in range(pts.size()):
+		canvas.draw_line(pts[i], pts[(i + 1) % pts.size()], outline, 3.0)
+	
+	# 3 golden rivets on the L-bracket
+	var rivet_positions := [
+		corner + Vector2(dir_x * 9.0, dir_y * 9.0),
+		corner + Vector2(dir_x * 33.0, dir_y * 9.0),
+		corner + Vector2(dir_x * 9.0, dir_y * 33.0)
+	]
+	for rp in rivet_positions:
+		canvas.draw_circle(rp, 4.2, outline)
+		canvas.draw_circle(rp, 2.8, Color("#b87d28"))
+		canvas.draw_circle(rp + Vector2(-0.7, -0.7), 1.6, gold_hi)
+
+func _draw_signboard_brackets_and_vines(canvas: Control) -> void:
+	var sz := sign_board.size if sign_board else Vector2(476, 166)
+	var m := 2.0
+	_draw_l_bracket(canvas, Vector2(m, m), 1.0, 1.0)
+	_draw_l_bracket(canvas, Vector2(sz.x - m, m), -1.0, 1.0)
+	_draw_l_bracket(canvas, Vector2(m, sz.y - m), 1.0, -1.0)
+	_draw_l_bracket(canvas, Vector2(sz.x - m, sz.y - m), -1.0, -1.0)
+	
+	# Curved green vines wrapping over top-right and bottom-left corners
+	var vine_outline := Color("#172e0e")
+	var vine_green := Color("#4ca632")
+	var tr_vine := PackedVector2Array([
+		Vector2(sz.x - 108, 4),
+		Vector2(sz.x - 86, 18),
+		Vector2(sz.x - 56, 36),
+		Vector2(sz.x - 24, 52),
+		Vector2(sz.x - 4, 60)
+	])
+	canvas.draw_polyline(tr_vine, vine_outline, 6.0)
+	canvas.draw_polyline(tr_vine, vine_green, 3.2)
+	_draw_leaf(canvas, Vector2(sz.x - 82, 16), 35.0, 22.0, 11.0, Color("#4ea32f"), Color("#6ec844"))
+	
+	var bl_vine := PackedVector2Array([
+		Vector2(4, sz.y - 62),
+		Vector2(22, sz.y - 46),
+		Vector2(54, sz.y - 24),
+		Vector2(92, sz.y - 8),
+		Vector2(124, sz.y - 4)
+	])
+	canvas.draw_polyline(bl_vine, vine_outline, 6.0)
+	canvas.draw_polyline(bl_vine, vine_green, 3.2)
+	_draw_leaf(canvas, Vector2(46, sz.y - 26), -35.0, 20.0, 10.0, Color("#4ea32f"), Color("#6ec844"))
+
+func _draw_button_notches(canvas: Control, is_small: bool) -> void:
+	var sz := canvas.size
+	if sz.x <= 10.0 or sz.y <= 10.0:
+		return
+	var dark_col := Color("#1d0e06") if not is_small else Color("#162029")
+	# Small carved V-notches along top and bottom borders matching the reference artwork
+	var top_x := sz.x * 0.78
+	var bot_x1 := sz.x * 0.14
+	var bot_x2 := sz.x * 0.84
+	canvas.draw_colored_polygon(PackedVector2Array([
+		Vector2(top_x - 4, 2), Vector2(top_x + 4, 2), Vector2(top_x, 8)
+	]), dark_col)
+	canvas.draw_colored_polygon(PackedVector2Array([
+		Vector2(bot_x1 - 4, sz.y - 7), Vector2(bot_x1 + 4, sz.y - 7), Vector2(bot_x1, sz.y - 13)
+	]), dark_col)
+	if not is_small:
+		canvas.draw_colored_polygon(PackedVector2Array([
+			Vector2(bot_x2 - 4, sz.y - 7), Vector2(bot_x2 + 4, sz.y - 7), Vector2(bot_x2, sz.y - 13)
+		]), dark_col)
 
 func _sync_pivots() -> void:
 	if sign_board:
