@@ -52,7 +52,7 @@ var _icons := {
 func _ready() -> void:
 	add_to_group("item_pickup")
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	input_pickable = true
+	input_pickable = false
 	_initial_pickup_amount = pickup_amount
 	_update_visuals()
 	_update_amount_label()
@@ -107,24 +107,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			if _try_claim(_player_in_range):
 				get_viewport().set_input_as_handled()
 
-func _input_event(_viewport: Viewport, event: InputEvent, _shape_idx: int) -> void:
-	if _respawning or not visible:
-		return
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		var target := _player_in_range
-		if not target and get_tree():
-			target = get_tree().get_first_node_in_group("player") as Node2D
-		if target:
-			_try_claim(target)
-
 func _on_body_entered(body: Node2D) -> void:
 	if _respawning or not visible:
 		return
 	if body.is_in_group("player") or body is Player:
 		_player_in_range = body
-		if auto_collect_on_touch:
-			if _try_claim(body):
-				return
+		if _try_claim(body):
+			return
 		if prompt_label:
 			prompt_label.visible = true
 
