@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://c5vxqerf18nm1" path="res://scenes/treeFire.tscn" id="4_fire"]
 [ext_resource type="PackedScene" path="res://scenes/orc_enemy.tscn" id="5_orc"]
 [ext_resource type="PackedScene" uid="uid://d1tem2p1ckup3" path="res://scenes/item_pickup.tscn" id="6_pickup"]
+[ext_resource type="AudioStream" uid="uid://cktcm30voq1wi" path="res://assets/sounds/music4.mp3" id="14_xvxqm"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ruins4"]
 texture = ExtResource("1_5lvls")
@@ -256,3 +257,6 @@ pickup_amount = 2
 position = Vector2(304, 336)
 item_name = "Heal Potion"
 pickup_amount = 2
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1253060603]
+stream = ExtResource("14_xvxqm")
