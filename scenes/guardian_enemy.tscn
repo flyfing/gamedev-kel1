@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dk2xde4haptvc"]
 
-[ext_resource type="Script" uid="uid://b5olvpd0kpbq" path="res://script/orc_enemy.gd" id="1_script"]
+[ext_resource type="Script" path="res://script/guardian_enemy.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/images/guardian/orc2_idle_full.png" id="2_idle"]
 [ext_resource type="Texture2D" path="res://assets/images/guardian/orc2_walk_full.png" id="3_walk"]
 [ext_resource type="Texture2D" path="res://assets/images/guardian/orc2_run_full.png" id="4_run"]

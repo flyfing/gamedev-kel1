@@ -1,0 +1,91 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://script/area3_ambush_gate.gd" id="1_ambush_script"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_exit_blocker"]
+size = Vector2(48, 560)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_v"]
+size = Vector2(24, 580)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_h"]
+size = Vector2(720, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_trigger"]
+size = Vector2(110, 280)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_msg"]
+bg_color = Color(0.14, 0.05, 0.06, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1.0, 0.4, 0.25, 0.9)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+
+[node name="Area3AmbushGate" type="Node2D"]
+z_index = 4
+script = ExtResource("1_ambush_script")
+
+[node name="ExitBlocker" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ExitBlocker"]
+shape = SubResource("RectangleShape2D_exit_blocker")
+debug_color = Color(0.95, 0.2, 0.2, 0.3)
+
+[node name="ArenaBounds" type="StaticBody2D" parent="."]
+
+[node name="WallLeft" type="CollisionShape2D" parent="ArenaBounds"]
+position = Vector2(-680, 0)
+shape = SubResource("RectangleShape2D_wall_v")
+disabled = true
+
+[node name="WallTop" type="CollisionShape2D" parent="ArenaBounds"]
+position = Vector2(-340, -280)
+shape = SubResource("RectangleShape2D_wall_h")
+disabled = true
+
+[node name="WallBottom" type="CollisionShape2D" parent="ArenaBounds"]
+position = Vector2(-340, 280)
+shape = SubResource("RectangleShape2D_wall_h")
+disabled = true
+
+[node name="TriggerArea" type="Area2D" parent="."]
+position = Vector2(-190, 0)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="TriggerArea"]
+shape = SubResource("RectangleShape2D_trigger")
+debug_color = Color(1.0, 0.7, 0.15, 0.2)
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+layer = 20
+
+[node name="MessagePanel" type="PanelContainer" parent="CanvasLayer"]
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -220.0
+offset_top = -110.0
+offset_right = 220.0
+offset_bottom = -60.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_msg")
+
+[node name="MessageLabel" type="Label" parent="CanvasLayer/MessagePanel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1.0, 0.88, 0.78, 1.0)
+theme_override_font_sizes/font_size = 17
+text = "Ambush! Defeat the 2 Guardians to continue!"
+horizontal_alignment = 1
+vertical_alignment = 1

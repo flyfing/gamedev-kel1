@@ -9,6 +9,7 @@
 [ext_resource type="AudioStream" uid="uid://cb4tyn7h20j7i" path="res://assets/sounds/music3.mp3" id="7_u7jvg"]
 [ext_resource type="Script" uid="uid://bioomvqwx4xen" path="res://script/area_audio_player.gd" id="8_area_audio"]
 [ext_resource type="PackedScene" path="res://scenes/slime_enemy.tscn" id="9_slime"]
+[ext_resource type="PackedScene" path="res://scenes/area3_ambush_gate.tscn" id="10_ambush"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_5lvls"]
 texture = ExtResource("1_5lvls")
@@ -237,7 +238,7 @@ position = Vector2(1184, 1344)
 position = Vector2(1632, 672)
 
 [node name="OrcEnemySanctuaryGuard" parent="." unique_id=1830003044 instance=ExtResource("4_orc")]
-position = Vector2(2112, 1344)
+position = Vector2(1896.0001, 1346)
 scale = Vector2(1.15, 1.15)
 max_health = 80
 score_value = 40
@@ -260,7 +261,7 @@ position = Vector2(1696, 672)
 slime_color = 3
 
 [node name="SlimePurple4" parent="." unique_id=1830003048 instance=ExtResource("9_slime")]
-position = Vector2(2048, 1344)
+position = Vector2(1656, 1203)
 slime_color = 3
 
 [node name="PickupPurpleSpeed" parent="." unique_id=1830003051 instance=ExtResource("6_pickup")]
@@ -287,6 +288,12 @@ position = Vector2(2176, 1184)
 item_id = "speed_potion"
 item_name = "Speed Potion"
 pickup_amount = 2
+
+[node name="Area3AmbushGate" parent="." unique_id=1830003060 instance=ExtResource("10_ambush")]
+position = Vector2(2368, 1344)
+orc_scene = null
+guardian_offsets = null
+orc_offsets = null
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=277966488]
 process_mode = 3
