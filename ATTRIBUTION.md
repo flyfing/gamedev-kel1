@@ -22,8 +22,8 @@ All third-party assets remain the property of their respective owners and are su
 
 | Asset | Creator | Source | License |
 |---|---|---|---|
-| [Slime Enemies] | [Creator] | [https://phantomcooper.itch.io/free-slime] | [License] |
-| [Orc Enemies] | [Creator] | [https://free-game-assets.itch.io/free-top-down-orc-game-character-pixel-art] | [License] |
+| Slime Enemies | Phantom Cooper | https://phantomcooper.itch.io/free-slime | CC BY-ND 4.0 |
+| Orc Enemies | Craftpix | https://free-game-assets.itch.io/free-top-down-orc-game-character-pixel-art | Craftpix Freebie License |
 
 ## AI Assistance
 
