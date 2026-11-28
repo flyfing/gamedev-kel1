@@ -119,6 +119,12 @@ func _fade_out_transition_title(hold_duration: float = 0.9, fade_out_duration: f
 			title_container.visible = false
 	)
 
+func restart_boss_fight(fade_duration: float = 0.3) -> void:
+	var map_mgr := get_node_or_null("/root/MapStateManager")
+	if map_mgr and map_mgr.has_method("reset_map_state"):
+		map_mgr.call("reset_map_state", "boss_fight")
+	change_scene("res://scenes/boss_fight.tscn", Vector2.ZERO, "", true, fade_duration, false, "Boss Fight", true)
+
 func change_scene(
 	target_scene: String,
 	target_spawn_pos: Vector2 = Vector2.ZERO,
@@ -126,7 +132,8 @@ func change_scene(
 	use_fade: bool = true,
 	fade_duration: float = 0.3,
 	reset_run_state: bool = false,
-	custom_title: String = ""
+	custom_title: String = "",
+	skip_save_state: bool = false
 ) -> void:
 	if is_transitioning:
 		return
@@ -182,7 +189,7 @@ func change_scene(
 			map_mgr.reset_all_states()
 		if score_mgr and score_mgr.has_method("reset_score"):
 			score_mgr.reset_score()
-	elif map_mgr and previous_scene:
+	elif not skip_save_state and map_mgr and previous_scene:
 		map_mgr.save_map_state(previous_scene)
 	
 	# Pastikan game tidak dalam kondisi pause saat memuat scene baru

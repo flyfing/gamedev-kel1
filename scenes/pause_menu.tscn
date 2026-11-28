@@ -678,7 +678,7 @@ theme_override_colors/font_outline_color = Color(0.117647, 0.0666667, 0.0352941,
 theme_override_constants/shadow_offset_y = 2
 theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 22
-text = "RESTART"
+text = "NEW GAME"
 vertical_alignment = 1
 
 [node name="MenuButton" type="Button" parent="MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox/InnerCard/ButtonsVBox"]
