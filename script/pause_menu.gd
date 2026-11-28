@@ -292,7 +292,28 @@ func quit_to_menu() -> void:
 	if _is_action_locked or _is_scene_transitioning():
 		return
 	_lock_actions()
-	_transition_with_reset(main_menu_scene)
+	if _is_run_completed():
+		_transition_with_reset(main_menu_scene)
+	else:
+		_save_current_run_checkpoint()
+		_transition_preserve_state(main_menu_scene)
+
+func _is_run_completed() -> bool:
+	var tree := get_tree()
+	if not tree or not tree.current_scene:
+		return false
+	var boss_mgr := tree.current_scene.find_child("BossFightManager", true, false)
+	if boss_mgr and boss_mgr.has_method("is_victory_completed"):
+		return bool(boss_mgr.call("is_victory_completed"))
+	return false
+
+func _save_current_run_checkpoint() -> void:
+	var tree := get_tree()
+	if not tree or not tree.current_scene:
+		return
+	var map_mgr := get_node_or_null("/root/MapStateManager")
+	if map_mgr and map_mgr.has_method("save_checkpoint"):
+		map_mgr.call("save_checkpoint", tree.current_scene, _target_player)
 
 func _is_scene_transitioning() -> bool:
 	var sm := get_node_or_null("/root/SceneManager")
@@ -305,6 +326,17 @@ func _lock_actions() -> void:
 			btn.disabled = true
 	if hud_menu_button:
 		hud_menu_button.disabled = true
+
+func _transition_preserve_state(target_path: String) -> void:
+	var scene_manager := get_node_or_null("/root/SceneManager")
+	if scene_manager and scene_manager.has_method("change_scene"):
+		scene_manager.change_scene(target_path, Vector2.ZERO, "", true, 0.3, false)
+	elif is_inside_tree() and get_tree():
+		var map_mgr := get_node_or_null("/root/MapStateManager")
+		if map_mgr and map_mgr.has_method("save_map_state") and get_tree().current_scene:
+			map_mgr.save_map_state(get_tree().current_scene)
+		get_tree().paused = false
+		get_tree().change_scene_to_file(target_path)
 
 func _transition_with_reset(target_path: String) -> void:
 	var scene_manager := get_node_or_null("/root/SceneManager")

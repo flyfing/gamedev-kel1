@@ -291,6 +291,57 @@ func _on_boss_died() -> void:
 	_show_status_banner("VICTORY! ORC BOSS DEFEATED!", 4.0)
 	boss_defeated.emit()
 
+func is_victory_completed() -> bool:
+	return _boss_is_dead
+
+func save_boss_state_to_flags(map_mgr: Node, map_key: String) -> void:
+	if map_mgr == null or map_key.is_empty():
+		return
+	var was_engaged := (_intro_started or _fight_active) and (not _boss_is_dead)
+	map_mgr.call("set_map_flag", map_key, "boss_fight_active", was_engaged)
+	if was_engaged and boss and is_instance_valid(boss):
+		map_mgr.call("set_map_flag", map_key, "boss_hp", maxi(1, int(boss.current_health)))
+		map_mgr.call("set_map_flag", map_key, "orc_kill_count", orc_kill_count)
+
+func restore_boss_state_from_flags(map_mgr: Node, map_key: String) -> void:
+	if map_mgr == null or map_key.is_empty() or _boss_is_dead:
+		return
+	var was_engaged := bool(map_mgr.call("get_map_flag", map_key, "boss_fight_active", false))
+	if not was_engaged:
+		return
+	_intro_started = true
+	_fight_active = true
+	if activation_area:
+		activation_area.set_deferred("monitoring", false)
+	orc_kill_count = maxi(0, int(map_mgr.call("get_map_flag", map_key, "orc_kill_count", 0)))
+	if player:
+		player.set_cutscene_locked(false)
+	if boss and is_instance_valid(boss):
+		var saved_hp := int(map_mgr.call("get_map_flag", map_key, "boss_hp", boss.max_health))
+		boss.current_health = clampi(saved_hp, 1, boss.max_health)
+		boss.modulate.a = 1.0
+		_update_boss_hp_ui(boss.current_health, boss.max_health)
+		boss.start_boss_fight()
+	if _boss_panel:
+		_boss_panel.visible = true
+	_start_arena_item_spawner()
+	call_deferred("_play_boss_battle_theme_immediate")
+
+func _play_boss_battle_theme_immediate() -> void:
+	if not is_inside_tree() or _boss_is_dead:
+		return
+	if not _bgm_player:
+		_bgm_player = get_node_or_null("BossBattleThemePlayer") as AudioStreamPlayer
+	if not _bgm_player:
+		_bgm_player = AudioStreamPlayer.new()
+		_bgm_player.name = "BossBattleThemePlayer"
+		_bgm_player.stream = BOSS_BATTLE_THEME
+		add_child(_bgm_player)
+	if not _bgm_player.finished.is_connected(_on_bgm_finished):
+		_bgm_player.finished.connect(_on_bgm_finished)
+	if not _bgm_player.playing:
+		_bgm_player.play()
+
 func _show_status_banner(text: String, duration: float = 2.0) -> void:
 	if not _status_banner_label or not is_inside_tree():
 		return

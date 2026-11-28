@@ -234,6 +234,17 @@ func set_facing_direction(dir: Vector2) -> void:
 	_update_attack_hitbox(get_facing_direction())
 	update_animation(Vector2.ZERO)
 
+func restore_saved_health(saved_hp: int) -> void:
+	if saved_hp <= 0:
+		return
+	current_health = clampi(saved_hp, 1, max_health)
+	var hb := get_node_or_null("HealthBarUI")
+	if hb and hb.has_method("setup"):
+		hb.call("setup", self)
+	else:
+		health_changed.emit(current_health, max_health)
+	_update_auto_healer_state()
+
 func _update_attack_hitbox(facing: Vector2) -> void:
 	if not attack_area:
 		attack_area = get_node_or_null("AttackArea")

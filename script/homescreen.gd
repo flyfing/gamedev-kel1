@@ -13,7 +13,7 @@ signal credits_pressed
 
 @export_group("Navigation")
 ## Scene tujuan ketika tombol PLAY ditekan
-@export_file("*.tscn") var play_target_scene: String = "res://scenes/boss_fight.tscn"
+@export_file("*.tscn") var play_target_scene: String = "res://scenes/area1.tscn"
 
 @export_group("Audio")
 ## Musik background untuk Main Menu (otomatis loop)
@@ -489,18 +489,30 @@ func _on_play_pressed() -> void:
 	if credits_button:
 		credits_button.disabled = true
 	
+	var map_mgr := get_node_or_null("/root/MapStateManager")
+	var has_checkpoint := map_mgr != null and map_mgr.has_method("has_saved_checkpoint") and bool(map_mgr.call("has_saved_checkpoint"))
+	var target_scene_path := play_target_scene
+	var target_pos := Vector2.ZERO
+	var should_reset := true
+	
+	if has_checkpoint:
+		target_scene_path = String(map_mgr.call("get_checkpoint_scene"))
+		target_pos = map_mgr.call("get_checkpoint_position") as Vector2
+		map_mgr.call("prepare_checkpoint_restore")
+		should_reset = false
+	
 	var scene_manager := get_node_or_null("/root/SceneManager")
 	if scene_manager and scene_manager.has_method("change_scene"):
-		scene_manager.change_scene(play_target_scene, Vector2.ZERO, "", true, 0.35, true)
+		scene_manager.change_scene(target_scene_path, target_pos, "", true, 0.35, should_reset)
 	elif is_inside_tree() and get_tree():
-		var map_mgr := get_node_or_null("/root/MapStateManager")
-		if map_mgr and map_mgr.has_method("reset_all_states"):
-			map_mgr.reset_all_states()
-		var score_mgr := get_node_or_null("/root/ScoreManager")
-		if score_mgr and score_mgr.has_method("reset_score"):
-			score_mgr.reset_score()
+		if should_reset:
+			if map_mgr and map_mgr.has_method("reset_all_states"):
+				map_mgr.reset_all_states()
+			var score_mgr := get_node_or_null("/root/ScoreManager")
+			if score_mgr and score_mgr.has_method("reset_score"):
+				score_mgr.reset_score()
 		get_tree().paused = false
-		get_tree().change_scene_to_file(play_target_scene)
+		get_tree().change_scene_to_file(target_scene_path)
 
 func _on_settings_pressed() -> void:
 	settings_pressed.emit()

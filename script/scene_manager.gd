@@ -115,17 +115,22 @@ func change_scene(
 	# 3. Posisikan Player di Scene Baru
 	var new_player = _find_player()
 	if new_player:
-		# Jika ada nama spawn point / Marker2D
-		var clean_spawn_point = target_spawn_point.strip_edges()
-		if clean_spawn_point != "":
-			var spawn_node = new_scene.find_child(clean_spawn_point, true, false)
-			if spawn_node and spawn_node is Node2D:
-				new_player.global_position = spawn_node.global_position
-			else:
-				push_warning("SceneManager: Spawn point '" + clean_spawn_point + "' tidak ditemukan di " + new_scene.name)
-		# Jika koordinat X, Y ditentukan
-		elif target_spawn_pos != Vector2.ZERO:
-			new_player.global_position = target_spawn_pos
+		var restored_checkpoint := false
+		if map_mgr and map_mgr.has_method("apply_pending_checkpoint_to_player"):
+			restored_checkpoint = bool(map_mgr.call("apply_pending_checkpoint_to_player", new_player))
+		
+		if not restored_checkpoint:
+			# Jika ada nama spawn point / Marker2D
+			var clean_spawn_point = target_spawn_point.strip_edges()
+			if clean_spawn_point != "":
+				var spawn_node = new_scene.find_child(clean_spawn_point, true, false)
+				if spawn_node and spawn_node is Node2D:
+					new_player.global_position = spawn_node.global_position
+				else:
+					push_warning("SceneManager: Spawn point '" + clean_spawn_point + "' tidak ditemukan di " + new_scene.name)
+			# Jika koordinat X, Y ditentukan
+			elif target_spawn_pos != Vector2.ZERO:
+				new_player.global_position = target_spawn_pos
 		
 		# Reset kecepatan player
 		if "velocity" in new_player:

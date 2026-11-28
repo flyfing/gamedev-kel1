@@ -14,6 +14,13 @@ var _saved_inventory_slots: Array[RadialItemData] = []
 var _saved_active_slot: int = 0
 var _has_saved_inventory: bool = false
 
+var _has_saved_checkpoint: bool = false
+var _saved_checkpoint_scene: String = ""
+var _saved_checkpoint_pos: Vector2 = Vector2.ZERO
+var _saved_checkpoint_dir: Vector2 = Vector2.DOWN
+var _saved_checkpoint_hp: int = -1
+var _pending_checkpoint_restore: bool = false
+
 func get_map_key(map_root: Node) -> String:
 	if map_root == null:
 		return ""
@@ -128,9 +135,77 @@ func apply_player_inventory(radial: RadialItemBarUI) -> bool:
 		radial.inventory_state.active_index = 0
 	return true
 
+func has_saved_checkpoint() -> bool:
+	return _has_saved_checkpoint and not _saved_checkpoint_scene.is_empty()
+
+func get_checkpoint_scene() -> String:
+	return _saved_checkpoint_scene
+
+func get_checkpoint_position() -> Vector2:
+	return _saved_checkpoint_pos
+
+func save_checkpoint(map_root: Node, player_node: Node = null) -> void:
+	if map_root == null or not is_instance_valid(map_root):
+		return
+	var scene_path := map_root.scene_file_path.strip_edges()
+	if scene_path.is_empty():
+		return
+	var resolved_player: Node2D = player_node as Node2D
+	if resolved_player == null or not is_instance_valid(resolved_player):
+		resolved_player = map_root.find_child("Player", true, false) as Node2D
+	if (resolved_player == null or not is_instance_valid(resolved_player)) and get_tree():
+		resolved_player = get_tree().get_first_node_in_group("player") as Node2D
+	if resolved_player == null or not is_instance_valid(resolved_player):
+		return
+	if "current_health" in resolved_player and int(resolved_player.get("current_health")) <= 0:
+		return
+	
+	_saved_checkpoint_scene = scene_path
+	_saved_checkpoint_pos = resolved_player.global_position
+	if "last_direction" in resolved_player:
+		var dir_val: Variant = resolved_player.get("last_direction")
+		if dir_val is Vector2 and (dir_val as Vector2) != Vector2.ZERO:
+			_saved_checkpoint_dir = dir_val as Vector2
+	if "current_health" in resolved_player:
+		_saved_checkpoint_hp = int(resolved_player.get("current_health"))
+	_has_saved_checkpoint = true
+	save_map_state(map_root)
+
+func prepare_checkpoint_restore() -> void:
+	_pending_checkpoint_restore = has_saved_checkpoint()
+
+func apply_pending_checkpoint_to_player(player_node: Node2D) -> bool:
+	if not _pending_checkpoint_restore or not has_saved_checkpoint():
+		return false
+	_pending_checkpoint_restore = false
+	if player_node == null or not is_instance_valid(player_node):
+		return false
+	player_node.global_position = _saved_checkpoint_pos
+	if _saved_checkpoint_dir != Vector2.ZERO and player_node.has_method("set_facing_direction"):
+		player_node.call("set_facing_direction", _saved_checkpoint_dir)
+	if _saved_checkpoint_hp > 0 and player_node.has_method("restore_saved_health"):
+		player_node.call("restore_saved_health", _saved_checkpoint_hp)
+	return true
+
+func clear_checkpoint() -> void:
+	_has_saved_checkpoint = false
+	_saved_checkpoint_scene = ""
+	_saved_checkpoint_pos = Vector2.ZERO
+	_saved_checkpoint_dir = Vector2.DOWN
+	_saved_checkpoint_hp = -1
+	_pending_checkpoint_restore = false
+
+func _is_gameplay_map(map_root: Node) -> bool:
+	if map_root == null or not is_instance_valid(map_root):
+		return false
+	if map_root.find_child("Player", true, false) != null:
+		return true
+	var players := _get_nodes_in_group_under(map_root, "player")
+	return not players.is_empty()
+
 ## Dipanggil sebelum keluar dari map saat ini (melalui Transition / SceneManager)
 func save_map_state(map_root: Node) -> void:
-	if map_root == null or not is_instance_valid(map_root):
+	if not _is_gameplay_map(map_root):
 		return
 	save_player_inventory(map_root)
 	var map_key := get_map_key(map_root)
@@ -169,10 +244,14 @@ func save_map_state(map_root: Node) -> void:
 	for initial_eid in entry["initial_enemies"]:
 		if not current_enemy_ids.has(initial_eid):
 			defeated[initial_eid] = true
+	
+	var boss_mgr := map_root.find_child("BossFightManager", true, false)
+	if boss_mgr and boss_mgr.has_method("save_boss_state_to_flags"):
+		boss_mgr.call("save_boss_state_to_flags", self, map_key)
 
 ## Dipanggil setelah map baru dimuat (melalui Transition / SceneManager)
 func apply_map_state(map_root: Node) -> void:
-	if map_root == null or not is_instance_valid(map_root):
+	if not _is_gameplay_map(map_root):
 		return
 	var map_key := get_map_key(map_root)
 	if map_key.is_empty():
@@ -220,6 +299,10 @@ func apply_map_state(map_root: Node) -> void:
 			node.set_physics_process(false)
 			node.set_process(false)
 			node.queue_free()
+	
+	var boss_mgr := map_root.find_child("BossFightManager", true, false)
+	if boss_mgr and boss_mgr.has_method("restore_boss_state_from_flags"):
+		boss_mgr.call("restore_boss_state_from_flags", self, map_key)
 
 func _get_nodes_in_group_under(root_node: Node, group_name: String) -> Array[Node]:
 	var result: Array[Node] = []
@@ -238,3 +321,4 @@ func reset_all_states() -> void:
 	_saved_inventory_slots.clear()
 	_saved_active_slot = 0
 	_has_saved_inventory = false
+	clear_checkpoint()
