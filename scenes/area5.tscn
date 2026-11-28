@@ -9,6 +9,7 @@
 [ext_resource type="Script" uid="uid://bldh4s5bool35" path="res://script/boss_gate.gd" id="8_gate_script"]
 [ext_resource type="Script" uid="uid://cdat3daqkcm5e" path="res://script/area_bgm.gd" id="9_area_bgm"]
 [ext_resource type="PackedScene" path="res://scenes/slime_enemy.tscn" id="10_slime"]
+[ext_resource type="Script" path="res://script/fire_rain_spawner.gd" id="11_fire_rain"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_5lvls"]
 texture = ExtResource("1_5lvls")
@@ -324,3 +325,6 @@ item_name = "Speed Potion"
 [node name="AreaBgm" type="Node" parent="." unique_id=1850005070]
 script = ExtResource("9_area_bgm")
 bgm_path = "res://assets/sounds/area5_bgm.mp3"
+
+[node name="FireRainSpawner" type="Node2D" parent="." unique_id=1850005071]
+script = ExtResource("11_fire_rain")
