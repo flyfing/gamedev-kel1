@@ -283,10 +283,6 @@ attack_damage = 20
 position = Vector2(432, 656)
 item_name = "Heal Potion"
 
-[node name="PickupCrystalBomb" parent="." unique_id=1850005061 instance=ExtResource("7_pickup")]
-position = Vector2(560, 240)
-item_id = "bomb"
-
 [node name="PickupCrystalHeal" parent="." unique_id=1850005062 instance=ExtResource("7_pickup")]
 position = Vector2(624, 240)
 item_name = "Heal Potion"

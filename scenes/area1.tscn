@@ -1395,9 +1395,9 @@ position = Vector2(1472, 576)
 item_id = "speed_potion"
 item_name = "Speed Potion"
 
-[node name="PickupLantern" parent="." unique_id=244451667 instance=ExtResource("12_pickup")]
+[node name="PickupHealEastHeal" parent="." unique_id=244451667 instance=ExtResource("12_pickup")]
 position = Vector2(2592, 800)
-item_id = "lantern"
+item_id = "speed_potion"
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1761496693]
 process_mode = 3
