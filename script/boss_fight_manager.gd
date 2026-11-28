@@ -56,6 +56,8 @@ var _cutscene_tween: Tween = null
 var _bgm_player: AudioStreamPlayer = null
 var _music_delay_timer: SceneTreeTimer = null
 var _item_spawn_timer: Timer = null
+var _clue_layer: CanvasLayer = null
+var _is_showing_clue: bool = false
 
 func _ready() -> void:
 	_resolve_nodes()
@@ -63,6 +65,11 @@ func _ready() -> void:
 	_connect_signals()
 
 func _exit_tree() -> void:
+	if _is_showing_clue and get_tree():
+		get_tree().paused = false
+		_is_showing_clue = false
+	if _clue_layer and is_instance_valid(_clue_layer):
+		_clue_layer.queue_free()
 	if _banner_tween and _banner_tween.is_valid():
 		_banner_tween.kill()
 	if _cutscene_tween and _cutscene_tween.is_valid():
@@ -222,19 +229,124 @@ func _run_intro_cutscene() -> void:
 	if not is_inside_tree():
 		return
 
-	# Step 3: Start Boss Fight
-	_fight_active = true
-	if player:
-		player.set_cutscene_locked(false)
+	# Step 3: Tampilkan clue mekanik boss sambil layar redup & game dipause
 	if _boss_panel:
 		_boss_panel.visible = true
 	if boss:
 		_update_boss_hp_ui(boss.current_health, boss.max_health)
+	await _show_boss_clue_sequence()
+
+	if not is_inside_tree():
+		return
+
+	# Step 4: Start Boss Fight
+	_fight_active = true
+	if player:
+		player.set_cutscene_locked(false)
+	if boss:
 		boss.start_boss_fight()
 
 	_show_status_banner("ORC BOSS AWAKENS! Defeat 5 Orcs for White Light!", 3.0)
 	_start_arena_item_spawner()
 	boss_fight_started.emit()
+
+func _show_boss_clue_sequence() -> void:
+	if not is_inside_tree() or not get_tree():
+		return
+
+	_is_showing_clue = true
+	var tree := get_tree()
+	tree.paused = true
+
+	var layer := CanvasLayer.new()
+	layer.name = "BossClueOverlay"
+	layer.layer = 50
+	layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(layer)
+	_clue_layer = layer
+
+	var dim_rect := ColorRect.new()
+	dim_rect.color = Color(0.0, 0.0, 0.0, 0.0)
+	dim_rect.mouse_filter = Control.MOUSE_FILTER_STOP
+	dim_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(dim_rect)
+
+	var center_box := CenterContainer.new()
+	center_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	center_box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(center_box)
+
+	var clue_label := Label.new()
+	clue_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	clue_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	clue_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	clue_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	clue_label.custom_minimum_size = Vector2(720.0, 0.0)
+
+	var bold_font := SystemFont.new()
+	bold_font.font_names = PackedStringArray([
+		"Fredoka",
+		"Nunito",
+		"Arial Rounded MT Bold",
+		"Segoe UI Black",
+		"Trebuchet MS",
+		"Sans-Serif"
+	])
+	bold_font.font_weight = 800
+	bold_font.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
+	clue_label.add_theme_font_override("font", bold_font)
+	clue_label.add_theme_font_size_override("font_size", 28)
+	clue_label.add_theme_color_override("font_color", Color.WHITE)
+	clue_label.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.95))
+	clue_label.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.8))
+	clue_label.add_theme_constant_override("outline_size", 7)
+	clue_label.add_theme_constant_override("shadow_offset_y", 3)
+	clue_label.modulate.a = 0.0
+	center_box.add_child(clue_label)
+
+	# Fade in layar gelap
+	var fade_in := create_tween()
+	fade_in.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	fade_in.tween_property(dim_rect, "color:a", 0.58, 0.25)
+	await fade_in.finished
+	if not is_inside_tree():
+		return
+
+	# Pesan 1: tampil jelas selama 2 detik
+	await _show_clue_text(clue_label, "The Boss is immune to your attacks!", 2.0)
+	if not is_inside_tree():
+		return
+
+	# Pesan 2: tampil jelas selama 2.5 detik
+	await _show_clue_text(clue_label, "Kill 5 Orcs to obtain the White Light,\nthen use it to strike the Boss!", 3.5)
+	if not is_inside_tree():
+		return
+
+	# Fade out layar gelap & teks
+	var fade_out := create_tween().set_parallel(true)
+	fade_out.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	fade_out.tween_property(dim_rect, "color:a", 0.0, 0.25)
+	fade_out.tween_property(clue_label, "modulate:a", 0.0, 0.2)
+	await fade_out.finished
+
+	if is_instance_valid(layer):
+		layer.queue_free()
+	_clue_layer = null
+	_is_showing_clue = false
+	if is_inside_tree() and get_tree():
+		get_tree().paused = false
+
+func _show_clue_text(label: Label, msg: String, duration: float) -> void:
+	if not is_instance_valid(label) or not is_inside_tree():
+		return
+	label.text = msg
+	label.modulate.a = 0.0
+	var text_tween := create_tween()
+	text_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	text_tween.tween_property(label, "modulate:a", 1.0, 0.2).set_trans(Tween.TRANS_SINE)
+	text_tween.tween_interval(maxf(0.5, duration))
+	text_tween.tween_property(label, "modulate:a", 0.0, 0.2).set_trans(Tween.TRANS_SINE)
+	await text_tween.finished
 
 func _on_boss_summoned_enemies(enemies: Array[Node2D]) -> void:
 	for enemy in enemies:
@@ -367,6 +479,7 @@ func _play_boss_battle_theme_immediate() -> void:
 	if not _bgm_player:
 		_bgm_player = AudioStreamPlayer.new()
 		_bgm_player.name = "BossBattleThemePlayer"
+		_bgm_player.process_mode = Node.PROCESS_MODE_ALWAYS
 		_bgm_player.stream = BOSS_BATTLE_THEME
 		add_child(_bgm_player)
 	if not _bgm_player.finished.is_connected(_on_bgm_finished):
@@ -404,6 +517,7 @@ func _play_boss_battle_theme() -> void:
 	if not _bgm_player:
 		_bgm_player = AudioStreamPlayer.new()
 		_bgm_player.name = "BossBattleThemePlayer"
+		_bgm_player.process_mode = Node.PROCESS_MODE_ALWAYS
 		_bgm_player.stream = BOSS_BATTLE_THEME
 		add_child(_bgm_player)
 	_bgm_player.process_mode = Node.PROCESS_MODE_ALWAYS

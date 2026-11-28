@@ -31,6 +31,14 @@ signal closed
 			"- Fajar",
 			"- Abner",
 		]
+	},
+		{
+		"category": "Asset Source",
+		"items": [
+			"- Itch.io",
+			"- Mixkit.co",
+			"- Gemini.google.com",
+		]
 	}
 ]
 

@@ -1,13 +1,13 @@
-[gd_scene load_steps=3 format=3 uid="uid://crad1a1b2r3h4"]
+[gd_scene format=3 uid="uid://crad1a1b2r3h4"]
 
-[ext_resource type="Script" path="res://script/radial_item_bar.gd" id="1_radial"]
-[ext_resource type="Script" path="res://script/hotbar_assign_drawer.gd" id="2_drawer"]
+[ext_resource type="Script" uid="uid://cjuqr271y340y" path="res://script/radial_item_bar.gd" id="1_radial"]
+[ext_resource type="Script" uid="uid://blll3fhfpk8xi" path="res://script/hotbar_assign_drawer.gd" id="2_drawer"]
 
-[node name="RadialItemBarUI" type="CanvasLayer"]
+[node name="RadialItemBarUI" type="CanvasLayer" unique_id=386536876]
 layer = 10
 script = ExtResource("1_radial")
 
-[node name="RootControl" type="Control" parent="."]
+[node name="RootControl" type="Control" parent="." unique_id=239300373]
 texture_filter = 1
 layout_mode = 3
 anchors_preset = 15
@@ -17,7 +17,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="ArcAnchor" type="Control" parent="RootControl"]
+[node name="ArcAnchor" type="Control" parent="RootControl" unique_id=170565528]
 texture_filter = 1
 layout_mode = 1
 anchors_preset = 6
@@ -29,12 +29,12 @@ grow_horizontal = 0
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="SlotsContainer" type="Control" parent="RootControl/ArcAnchor"]
+[node name="SlotsContainer" type="Control" parent="RootControl/ArcAnchor" unique_id=591617592]
 texture_filter = 1
-layout_mode = 0
+anchors_preset = 0
 mouse_filter = 2
 
-[node name="ClaimToastLabel" type="Label" parent="RootControl/ArcAnchor"]
+[node name="ClaimToastLabel" type="Label" parent="RootControl/ArcAnchor" unique_id=833080726]
 modulate = Color(1, 1, 1, 0)
 texture_filter = 1
 layout_mode = 0
@@ -42,7 +42,6 @@ offset_left = -240.0
 offset_top = -14.0
 offset_right = -114.0
 offset_bottom = 14.0
-mouse_filter = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0.0666667, 0.0745098, 0.0941176, 1)
 theme_override_constants/outline_size = 4
@@ -51,7 +50,7 @@ text = "+ Item"
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="BottomAssignDrawer" type="Control" parent="RootControl"]
+[node name="BottomAssignDrawer" type="Control" parent="RootControl" unique_id=1590189903]
 texture_filter = 1
 layout_mode = 1
 anchors_preset = 7
