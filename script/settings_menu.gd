@@ -12,8 +12,6 @@ signal closed
 @onready var volume_up_button: Button = $CenterContainer/SettingsPanel/MarginContainer/MainVBox/InnerCard/RowsVBox/VolumeRow/VolumeControls/VolumeUpButton
 @onready var volume_value_label: Label = $CenterContainer/SettingsPanel/MarginContainer/MainVBox/InnerCard/RowsVBox/VolumeRow/VolumeControls/VolumeValueLabel
 
-@onready var auto_heal_toggle: Button = $CenterContainer/SettingsPanel/MarginContainer/MainVBox/InnerCard/RowsVBox/AutoHealRow/AutoHealToggle
-@onready var hp_text_toggle: Button = $CenterContainer/SettingsPanel/MarginContainer/MainVBox/InnerCard/RowsVBox/HPTextRow/HPTextToggle
 @onready var zoom_slider: HSlider = $CenterContainer/SettingsPanel/MarginContainer/MainVBox/InnerCard/RowsVBox/ZoomRow/ZoomControls/ZoomSlider
 @onready var zoom_value_label: Label = $CenterContainer/SettingsPanel/MarginContainer/MainVBox/InnerCard/RowsVBox/ZoomRow/ZoomControls/ZoomValueLabel
 @onready var fullscreen_toggle: Button = $CenterContainer/SettingsPanel/MarginContainer/MainVBox/InnerCard/RowsVBox/FullscreenRow/FullscreenToggle
@@ -28,8 +26,6 @@ var _is_closing: bool = false
 
 func _ready() -> void:
 	_setup_fonts()
-	_setup_toggle_button(auto_heal_toggle)
-	_setup_toggle_button(hp_text_toggle)
 	_setup_toggle_button(fullscreen_toggle)
 	_setup_action_hover(reset_button)
 	_setup_action_hover(close_button)
@@ -115,34 +111,26 @@ func _setup_fonts() -> void:
 	for lbl in [title_label, volume_value_label, zoom_value_label, reset_label, close_label]:
 		if lbl:
 			lbl.add_theme_font_override("font", bold_font)
-	for btn in [volume_down_button, volume_up_button, auto_heal_toggle, hp_text_toggle, fullscreen_toggle]:
+	for btn in [volume_down_button, volume_up_button, fullscreen_toggle]:
 		if btn:
 			btn.add_theme_font_override("font", bold_font)
 
 func _sync_pivots() -> void:
 	if settings_panel:
 		settings_panel.pivot_offset = settings_panel.size * 0.5
-	for btn in [volume_down_button, volume_up_button, auto_heal_toggle, hp_text_toggle, fullscreen_toggle, reset_button, close_button]:
+	for btn in [volume_down_button, volume_up_button, fullscreen_toggle, reset_button, close_button]:
 		if btn:
 			btn.pivot_offset = btn.size * 0.5
 
 func _load_from_settings() -> void:
 	var gs := get_node_or_null("/root/GameSettings")
 	var vol_pct := roundf((float(gs.master_volume) if gs else 1.0) * 100.0)
-	var auto_heal := bool(gs.auto_heal_enabled) if gs else true
-	var show_hp := bool(gs.show_hp_text) if gs else true
 	var zoom_val := float(gs.camera_zoom) if gs else 1.5
 	var fullscr := bool(gs.fullscreen) if gs else false
 	
 	if volume_slider:
 		volume_slider.set_value_no_signal(vol_pct)
 		_update_volume_label(vol_pct)
-	if auto_heal_toggle:
-		auto_heal_toggle.set_pressed_no_signal(auto_heal)
-		_refresh_toggle_visual(auto_heal_toggle)
-	if hp_text_toggle:
-		hp_text_toggle.set_pressed_no_signal(show_hp)
-		_refresh_toggle_visual(hp_text_toggle)
 	if zoom_slider:
 		zoom_slider.set_value_no_signal(zoom_val)
 		_update_zoom_label(zoom_val)
@@ -156,10 +144,6 @@ func _apply_to_settings() -> void:
 		return
 	if volume_slider:
 		gs.master_volume = clampf(volume_slider.value / 100.0, 0.0, 1.0)
-	if auto_heal_toggle:
-		gs.auto_heal_enabled = auto_heal_toggle.button_pressed
-	if hp_text_toggle:
-		gs.show_hp_text = hp_text_toggle.button_pressed
 	if zoom_slider:
 		gs.camera_zoom = zoom_slider.value
 	if fullscreen_toggle:

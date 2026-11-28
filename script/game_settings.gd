@@ -25,8 +25,8 @@ func load_settings() -> void:
 	var cfg := ConfigFile.new()
 	var err := cfg.load(SETTINGS_PATH)
 	if err == OK:
-		auto_heal_enabled = bool(cfg.get_value("gameplay", "auto_heal_enabled", DEFAULT_AUTO_HEAL))
-		show_hp_text = bool(cfg.get_value("hud", "show_hp_text", DEFAULT_SHOW_HP_TEXT))
+		auto_heal_enabled = DEFAULT_AUTO_HEAL
+		show_hp_text = DEFAULT_SHOW_HP_TEXT
 		camera_zoom = clampf(float(cfg.get_value("camera", "camera_zoom", DEFAULT_CAMERA_ZOOM)), 1.0, 2.0)
 		fullscreen = bool(cfg.get_value("display", "fullscreen", DEFAULT_FULLSCREEN))
 		master_volume = clampf(float(cfg.get_value("audio", "master_volume", DEFAULT_MASTER_VOLUME)), 0.0, 1.0)
