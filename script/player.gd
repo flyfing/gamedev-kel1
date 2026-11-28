@@ -350,6 +350,17 @@ func attack() -> void:
 	# Jalankan cooldown timer
 	if attack_timer and attack_timer.is_inside_tree():
 		attack_timer.start(current_cd)
+	
+	# Sinkronkan cooldown ke slot sword di hotbar
+	var radial := get_radial_item_bar()
+	if radial and radial.inventory_state:
+		var sword_idx := radial.inventory_state.find_sword_slot()
+		if sword_idx >= 0:
+			var sword_item := radial.inventory_state.get_item(sword_idx)
+			if sword_item != null:
+				sword_item.cooldown_duration = current_cd
+				sword_item.cooldown_remaining = current_cd
+				radial.inventory_state.slot_state_changed.emit(sword_idx, sword_item)
 
 func _check_and_damage_targets(facing: Vector2) -> void:
 	var candidates: Array[Node2D] = []

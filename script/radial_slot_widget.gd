@@ -199,14 +199,15 @@ func _draw() -> void:
 	if item.is_on_cooldown():
 		var ratio := item.get_cooldown_ratio()
 		_draw_cooldown_sector(center, radius - 4.0, ratio)
-		draw_arc(center, radius - 4.0, -PI * 0.5, -PI * 0.5 + TAU * ratio, 24, Color("#ff8c24"), 2.5)
-		if _font:
-			var cd_text := "%.1f" % item.cooldown_remaining
-			var f_sz := 11 if is_focused else 9
-			var t_sz := _font.get_string_size(cd_text, HORIZONTAL_ALIGNMENT_CENTER, -1, f_sz)
-			var t_pos := Vector2(center.x - t_sz.x * 0.5, center.y + t_sz.y * 0.3)
-			draw_string_outline(_font, t_pos, cd_text, HORIZONTAL_ALIGNMENT_LEFT, -1, f_sz, 3, Color("#111318"))
-			draw_string(_font, t_pos, cd_text, HORIZONTAL_ALIGNMENT_LEFT, -1, f_sz, Color("#ffdf78"))
+		if item.item_type != RadialItemData.ItemType.MELEE:
+			draw_arc(center, radius - 4.0, -PI * 0.5, -PI * 0.5 + TAU * ratio, 24, Color("#ff8c24"), 2.5)
+			if _font:
+				var cd_text := "%.1f" % item.cooldown_remaining
+				var f_sz := 11 if is_focused else 9
+				var t_sz := _font.get_string_size(cd_text, HORIZONTAL_ALIGNMENT_CENTER, -1, f_sz)
+				var t_pos := Vector2(center.x - t_sz.x * 0.5, center.y + t_sz.y * 0.3)
+				draw_string_outline(_font, t_pos, cd_text, HORIZONTAL_ALIGNMENT_LEFT, -1, f_sz, 3, Color("#111318"))
+				draw_string(_font, t_pos, cd_text, HORIZONTAL_ALIGNMENT_LEFT, -1, f_sz, Color("#ffdf78"))
 	
 	# 5. Efek Slash / Pulse saat item dipicu
 	if _slash_alpha > 0.01:
