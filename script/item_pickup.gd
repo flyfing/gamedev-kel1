@@ -149,7 +149,7 @@ func build_item_data() -> RadialItemData:
 			return RadialItemData.create("speed_potion", sp_name, RadialItemData.ItemType.CONSUMABLE, tex, pickup_amount, 0.0, 0, 0, limit, 80.0, 5.0)
 		"bomb":
 			var bm_name := item_name if not item_name.is_empty() else "Bom Api"
-			return RadialItemData.create("bomb", bm_name, RadialItemData.ItemType.COOLDOWN, tex, -1, 4.0, 30, 0)
+			return RadialItemData.create("bomb", bm_name, RadialItemData.ItemType.COOLDOWN, tex, pickup_amount, 4.0, 30, 0, limit)
 		"lantern":
 			var l_name := item_name if not item_name.is_empty() else "Lentera Jawa"
 			return RadialItemData.create("lantern", l_name, RadialItemData.ItemType.TOGGLE, tex, -1, 0.0, 0, 0)
@@ -174,7 +174,7 @@ func _try_claim(player: Node2D) -> bool:
 	
 	_play_collect_sfx(player)
 	picked_up.emit(data.id, added, player)
-	if data.item_type == RadialItemData.ItemType.CONSUMABLE and added < pickup_amount:
+	if (data.item_type == RadialItemData.ItemType.CONSUMABLE or data.count > 0) and added < pickup_amount:
 		pickup_amount -= added
 		_update_amount_label()
 		return true

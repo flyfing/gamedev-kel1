@@ -438,7 +438,7 @@ func create_item_data(item_id: String) -> RadialItemData:
 		"speed_potion":
 			return RadialItemData.create("speed_potion", "Speed Potion", RadialItemData.ItemType.CONSUMABLE, _tex_speed_potion, 1, 0.0, 0, 0, 10, 80.0, 5.0)
 		"bomb":
-			return RadialItemData.create("bomb", "Bom Api", RadialItemData.ItemType.COOLDOWN, _tex_bomb, -1, 4.0, 30, 0)
+			return RadialItemData.create("bomb", "Bom Api", RadialItemData.ItemType.COOLDOWN, _tex_bomb, 1, 4.0, 30, 0, 10)
 		"lantern":
 			return RadialItemData.create("lantern", "Lentera Jiwa", RadialItemData.ItemType.TOGGLE, _tex_lantern, -1, 0.0, 0, 0)
 	return null
@@ -649,7 +649,7 @@ class _PlacedBomb extends Node2D:
 	var damage: int = 30
 	var owner_node: Node2D = null
 	var icon_tex: Texture2D = null
-	var fuse_time: float = 0.55
+	var fuse_time: float = 2.0
 	var elapsed: float = 0.0
 	var exploded: bool = false
 	var blast_radius: float = 56.0

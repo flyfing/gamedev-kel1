@@ -88,7 +88,7 @@ func find_nearest_available_slot(from_index: int) -> int:
 func find_stackable_slot(item_id: String) -> int:
 	for i in range(slots.size()):
 		var s := slots[i]
-		if s != null and s.unlocked and s.id == item_id and s.item_type == RadialItemData.ItemType.CONSUMABLE:
+		if s != null and s.unlocked and s.id == item_id and (s.item_type == RadialItemData.ItemType.CONSUMABLE or s.count >= 0):
 			return i
 	return -1
 
@@ -167,8 +167,8 @@ func claim_item_amount(item_data: RadialItemData, auto_focus: bool = false) -> i
 				select_slot(sword_idx)
 			return 1
 	
-	# 2. Jika item bertipe stackable/consumable & sudah ada di slot, tambah hingga batas max_count (10)
-	if item_data.item_type == RadialItemData.ItemType.CONSUMABLE:
+	# 2. Jika item bertipe stackable/consumable (atau memiliki jumlah terbatas) & sudah ada di slot, tambah hingga batas max_count
+	if item_data.item_type == RadialItemData.ItemType.CONSUMABLE or item_data.count > 0:
 		var stack_idx := find_stackable_slot(item_data.id)
 		if stack_idx >= 0:
 			var existing := slots[stack_idx]
@@ -194,7 +194,7 @@ func claim_item_amount(item_data: RadialItemData, auto_focus: bool = false) -> i
 	
 	var new_item := item_data.duplicate_item()
 	var added_initial := 1
-	if new_item.item_type == RadialItemData.ItemType.CONSUMABLE:
+	if new_item.item_type == RadialItemData.ItemType.CONSUMABLE or new_item.count > 0:
 		var want := maxi(1, new_item.count)
 		added_initial = mini(want, new_item.max_count)
 		new_item.count = added_initial
@@ -279,9 +279,25 @@ func use_active_item() -> bool:
 			return true
 			
 		RadialItemData.ItemType.COOLDOWN:
-			item.cooldown_remaining = maxf(0.1, item.cooldown_duration)
-			slot_state_changed.emit(active_index, item)
-			item_used.emit(active_index, item)
+			var cd_idx := active_index
+			if item.count > 0:
+				item.count = maxi(0, item.count - 1)
+				if item.cooldown_duration > 0.0:
+					item.cooldown_remaining = item.cooldown_duration
+				item_used.emit(cd_idx, item)
+				if item.count < 1:
+					slots[cd_idx] = null
+					slot_state_changed.emit(cd_idx, null)
+					var next_cd_idx := find_nearest_available_slot(cd_idx)
+					if next_cd_idx >= 0:
+						active_index = next_cd_idx
+						active_slot_changed.emit(active_index, get_active_item())
+				else:
+					slot_state_changed.emit(cd_idx, item)
+			else:
+				item.cooldown_remaining = maxf(0.1, item.cooldown_duration)
+				slot_state_changed.emit(cd_idx, item)
+				item_used.emit(cd_idx, item)
 			return true
 			
 		RadialItemData.ItemType.TOGGLE:

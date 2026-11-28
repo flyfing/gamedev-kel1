@@ -228,9 +228,9 @@ func _draw() -> void:
 		draw_string_outline(_font, num_pos, num_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, 3, Color("#111318"))
 		draw_string(_font, num_pos, num_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, num_col)
 	
-	# 7. Badge Stok (Consumable) atau Status ON/OFF (Toggle) di kanan bawah
+	# 7. Badge Stok (Consumable / item terbatas seperti Bomb) atau Status ON/OFF (Toggle) di kanan bawah
 	if _font:
-		if item.item_type == RadialItemData.ItemType.CONSUMABLE:
+		if item.item_type == RadialItemData.ItemType.CONSUMABLE or item.count >= 0:
 			var cnt_str := "x%d" % item.count if item.count > 0 else "0"
 			var cnt_col := Color("#ffffff") if item.count > 0 else Color("#ff4d5e")
 			var f_sz := 11 if is_focused else 9

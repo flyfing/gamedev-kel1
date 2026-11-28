@@ -66,7 +66,7 @@ func is_on_cooldown() -> bool:
 	return cooldown_remaining > 0.0
 
 func is_depleted() -> bool:
-	return item_type == ItemType.CONSUMABLE and count <= 0
+	return count == 0 or (item_type == ItemType.CONSUMABLE and count <= 0)
 
 func can_use() -> bool:
 	if is_on_cooldown():
