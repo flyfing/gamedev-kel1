@@ -167,7 +167,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if is_input_locked or current_health <= 0:
 		return
 	if event.is_action_pressed("attack"):
-		if is_holding_potion():
+		if is_holding_potion() or is_holding_bomb():
 			return
 		attack()
 
@@ -196,6 +196,10 @@ func get_active_attack_cooldown() -> float:
 func is_holding_potion() -> bool:
 	var radial := get_radial_item_bar()
 	return radial != null and radial.is_holding_potion()
+
+func is_holding_bomb() -> bool:
+	var radial := get_radial_item_bar()
+	return radial != null and radial.is_holding_bomb()
 
 func _connect_radial_hold_signals() -> void:
 	var radial := get_radial_item_bar()
@@ -293,8 +297,8 @@ func is_target_in_attack_sector(target: Node2D, attack_dir: Vector2) -> bool:
 func attack() -> void:
 	if is_input_locked:
 		return
-	# Jika sedang memegang potion, blokir serangan
-	if is_holding_potion():
+	# Jika sedang memegang potion atau bomb, blokir serangan melee
+	if is_holding_potion() or is_holding_bomb():
 		return
 	# Jika sedang cooldown atau sudah mati, tidak bisa menyerang
 	if not can_attack or current_health <= 0:

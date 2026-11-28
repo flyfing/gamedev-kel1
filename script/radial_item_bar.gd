@@ -214,6 +214,10 @@ func _unhandled_input(event: InputEvent) -> void:
 				_start_potion_hold("mouse")
 				get_viewport().set_input_as_handled()
 				return
+			elif event.button_index == MOUSE_BUTTON_LEFT and is_holding_bomb():
+				trigger_active_item()
+				get_viewport().set_input_as_handled()
+				return
 		elif event.button_index == MOUSE_BUTTON_LEFT and _is_holding_potion_input and _hold_source == "mouse":
 			_cancel_potion_hold()
 			get_viewport().set_input_as_handled()
@@ -237,6 +241,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			if event.pressed and not event.echo:
 				if is_holding_potion():
 					_start_potion_hold("space")
+				elif is_holding_bomb():
+					return
 				else:
 					trigger_active_item()
 				get_viewport().set_input_as_handled()
@@ -335,8 +341,12 @@ func is_holding_potion() -> bool:
 	var item := get_held_item()
 	return item != null and item.unlocked and item.item_type == RadialItemData.ItemType.CONSUMABLE
 
+func is_holding_bomb() -> bool:
+	var item := get_held_item()
+	return item != null and item.unlocked and item.id == "bomb"
+
 func can_player_attack() -> bool:
-	return not is_holding_potion()
+	return not is_holding_potion() and not is_holding_bomb()
 
 func get_hold_progress() -> float:
 	if not _is_holding_potion_input or potion_hold_duration <= 0.0:
