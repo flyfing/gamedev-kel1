@@ -42,6 +42,7 @@ func _ready() -> void:
 	_setup_custom_icons()
 	_setup_buttons()
 	_bind_player()
+	_refresh_labels()
 	if overlay_root:
 		overlay_root.visible = false
 	call_deferred("_sync_pivots")
@@ -133,6 +134,7 @@ func show_game_over(override_score: int = -1) -> void:
 	if is_open:
 		return
 	_ensure_nodes()
+	_refresh_labels()
 	is_open = true
 	
 	var final_score := override_score
@@ -267,7 +269,52 @@ func _activate_current_selection() -> void:
 		1:
 			return_to_menu()
 
+func _is_in_boss_fight() -> bool:
+	var tree := get_tree()
+	if not tree or not tree.current_scene:
+		return false
+	var scene_path := tree.current_scene.scene_file_path.to_lower()
+	if "boss_fight" in scene_path or "boss" in tree.current_scene.name.to_lower():
+		return true
+	if tree.current_scene.find_child("BossFightManager", true, false) != null:
+		return true
+	return false
+
+func _refresh_labels() -> void:
+	_ensure_nodes()
+	var in_boss := _is_in_boss_fight()
+	if restart_label:
+		restart_label.text = "RESTART" if in_boss else "NEW GAME"
+	var hint_lbl := find_child("HintLabel", true, false) as Label
+	if hint_lbl:
+		hint_lbl.text = "Mengulang dari awal Boss Fight" if in_boss else "Memulai permainan baru dari awal Area 1"
+
 func restart_game() -> void:
+	if _is_action_locked or _is_scene_transitioning():
+		return
+	if _is_in_boss_fight():
+		restart_boss_fight()
+	else:
+		start_new_game()
+
+func restart_boss_fight() -> void:
+	if _is_action_locked or _is_scene_transitioning():
+		return
+	_lock_actions()
+	var sm := get_node_or_null("/root/SceneManager")
+	if sm and sm.has_method("restart_boss_fight"):
+		sm.call("restart_boss_fight", 0.3)
+	else:
+		var map_mgr := get_node_or_null("/root/MapStateManager")
+		if map_mgr and map_mgr.has_method("reset_map_state"):
+			map_mgr.call("reset_map_state", "boss_fight")
+		if sm and sm.has_method("change_scene"):
+			sm.change_scene("res://scenes/boss_fight.tscn", Vector2.ZERO, "", true, 0.3, false, "Boss Fight", true)
+		elif is_inside_tree() and get_tree():
+			get_tree().paused = false
+			get_tree().change_scene_to_file("res://scenes/boss_fight.tscn")
+
+func start_new_game() -> void:
 	if _is_action_locked or _is_scene_transitioning():
 		return
 	_lock_actions()

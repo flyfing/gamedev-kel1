@@ -6,7 +6,20 @@ signal transition_finished(new_scene: Node)
 
 var canvas_layer: CanvasLayer
 var overlay: ColorRect
+var title_container: Control
+var title_label: Label
 var is_transitioning: bool = false
+var _title_tween: Tween = null
+
+const AREA_TITLES := {
+	"area1": "Area 1",
+	"area1b": "Area 1B",
+	"area2": "Area 2",
+	"area3": "Area 3",
+	"area4": "Area 4",
+	"area5": "Area 5",
+	"boss_fight": "Boss Fight"
+}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -24,6 +37,93 @@ func _setup_overlay() -> void:
 	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	canvas_layer.add_child(overlay)
+	
+	title_container = CenterContainer.new()
+	title_container.name = "TransitionTitleContainer"
+	title_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	title_container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	title_container.visible = false
+	canvas_layer.add_child(title_container)
+	
+	title_label = Label.new()
+	title_label.name = "TransitionTitleLabel"
+	title_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	
+	var bold_font := SystemFont.new()
+	bold_font.font_names = PackedStringArray([
+		"Fredoka",
+		"Nunito",
+		"Arial Rounded MT Bold",
+		"Segoe UI Black",
+		"Arial Black",
+		"Trebuchet MS",
+		"Sans-Serif"
+	])
+	bold_font.font_weight = 900
+	bold_font.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
+	title_label.add_theme_font_override("font", bold_font)
+	title_label.add_theme_font_size_override("font_size", 40)
+	title_label.add_theme_color_override("font_color", Color(1.0, 0.960784, 0.878431, 1.0))
+	title_label.add_theme_color_override("font_outline_color", Color(0.117647, 0.0666667, 0.0352941, 1.0))
+	title_label.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.8))
+	title_label.add_theme_constant_override("outline_size", 10)
+	title_label.add_theme_constant_override("shadow_offset_y", 4)
+	title_container.add_child(title_label)
+
+func _resolve_area_title(resolved_path: String, custom_title: String = "") -> String:
+	var clean_custom := custom_title.strip_edges()
+	if not clean_custom.is_empty():
+		return clean_custom
+	var file_key := resolved_path.get_file().get_basename().to_lower()
+	if file_key.is_empty() or file_key == "homescreen" or file_key == "main_menu":
+		return ""
+	if AREA_TITLES.has(file_key):
+		return String(AREA_TITLES[file_key])
+	if file_key.begins_with("area"):
+		return "Area " + file_key.substr(4).to_upper()
+	return file_key.capitalize()
+
+func _show_transition_title_in(area_title: String, fade_time: float = 0.22) -> void:
+	if not title_container or not title_label:
+		return
+	if _title_tween and _title_tween.is_valid():
+		_title_tween.kill()
+	if area_title.is_empty():
+		title_container.visible = false
+		return
+	title_label.text = area_title
+	title_container.visible = true
+	title_container.modulate.a = 0.0
+	title_label.pivot_offset = title_label.get_combined_minimum_size() * 0.5
+	title_label.scale = Vector2(0.9, 0.9)
+	
+	_title_tween = create_tween().set_parallel(true)
+	_title_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	_title_tween.tween_property(title_container, "modulate:a", 1.0, maxf(0.12, fade_time)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_title_tween.tween_property(title_label, "scale", Vector2.ONE, maxf(0.16, fade_time)).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+func _fade_out_transition_title(hold_duration: float = 0.9, fade_out_duration: float = 0.35) -> void:
+	if not title_container or not title_container.visible:
+		return
+	if _title_tween and _title_tween.is_valid():
+		_title_tween.kill()
+	_title_tween = create_tween()
+	_title_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	if hold_duration > 0.0:
+		_title_tween.tween_interval(hold_duration)
+	_title_tween.tween_property(title_container, "modulate:a", 0.0, fade_out_duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	_title_tween.tween_callback(func() -> void:
+		if title_container:
+			title_container.visible = false
+	)
+
+func restart_boss_fight(fade_duration: float = 0.3) -> void:
+	var map_mgr := get_node_or_null("/root/MapStateManager")
+	if map_mgr and map_mgr.has_method("reset_map_state"):
+		map_mgr.call("reset_map_state", "boss_fight")
+	change_scene("res://scenes/boss_fight.tscn", Vector2.ZERO, "", true, fade_duration, false, "Boss Fight", true)
 
 func change_scene(
 	target_scene: String,
@@ -31,7 +131,9 @@ func change_scene(
 	target_spawn_point: String = "",
 	use_fade: bool = true,
 	fade_duration: float = 0.3,
-	reset_run_state: bool = false
+	reset_run_state: bool = false,
+	custom_title: String = "",
+	skip_save_state: bool = false
 ) -> void:
 	if is_transitioning:
 		return
@@ -58,6 +160,7 @@ func change_scene(
 	is_transitioning = true
 	transition_started.emit(resolved_path)
 	_setup_overlay()
+	var area_title := _resolve_area_title(resolved_path, custom_title)
 	
 	# Hentikan kontrol player saat ini
 	var current_player = _find_player()
@@ -66,7 +169,8 @@ func change_scene(
 		if "velocity" in current_player:
 			current_player.velocity = Vector2.ZERO
 	
-	# 1. Fade Out (layar menggelap ke hitam)
+	# 1. Fade Out (layar menggelap ke hitam + munculkan teks nama area)
+	_show_transition_title_in(area_title, fade_duration if use_fade else 0.15)
 	if use_fade and fade_duration > 0.0:
 		overlay.mouse_filter = Control.MOUSE_FILTER_STOP
 		var tween = create_tween()
@@ -85,7 +189,7 @@ func change_scene(
 			map_mgr.reset_all_states()
 		if score_mgr and score_mgr.has_method("reset_score"):
 			score_mgr.reset_score()
-	elif map_mgr and previous_scene:
+	elif not skip_save_state and map_mgr and previous_scene:
 		map_mgr.save_map_state(previous_scene)
 	
 	# Pastikan game tidak dalam kondisi pause saat memuat scene baru
@@ -97,6 +201,8 @@ func change_scene(
 		push_error("SceneManager: Gagal memuat scene: " + resolved_path)
 		overlay.color.a = 0.0
 		overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if title_container:
+			title_container.visible = false
 		is_transitioning = false
 		return
 	
@@ -147,9 +253,13 @@ func change_scene(
 		await get_tree().physics_frame
 		await get_tree().process_frame
 		
+		if not area_title.is_empty() and use_fade:
+			await get_tree().create_timer(0.35, true).timeout
+		
 		new_player.set_physics_process(true)
 	
-	# 4. Fade In (layar kembali terang)
+	# 4. Fade In (layar kembali terang, teks area perlahan menghilang)
+	_fade_out_transition_title(0.75, 0.35)
 	if use_fade and fade_duration > 0.0:
 		var tween_in = create_tween()
 		tween_in.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)

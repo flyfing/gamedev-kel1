@@ -18,6 +18,9 @@ extends Area2D
 ## Durasi transisi fade dalam detik
 @export_range(0.1, 2.0, 0.05) var fade_duration: float = 0.3
 
+## Teks judul area opsional saat transisi (kosongkan agar otomatis mengikuti nama scene, misal "Area 2")
+@export var transition_title: String = ""
+
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 
@@ -39,7 +42,7 @@ func _on_body_entered(body: Node2D) -> void:
 	
 	if has_node("/root/SceneManager"):
 		var sm = get_node("/root/SceneManager")
-		sm.change_scene(target_scene, target_spawn_position, target_spawn_point, use_fade, fade_duration)
+		sm.change_scene(target_scene, target_spawn_position, target_spawn_point, use_fade, fade_duration, false, transition_title)
 	else:
 		get_tree().change_scene_to_file(target_scene)
 
