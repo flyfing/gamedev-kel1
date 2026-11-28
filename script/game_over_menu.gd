@@ -307,7 +307,7 @@ func restart_boss_fight() -> void:
 	else:
 		var map_mgr := get_node_or_null("/root/MapStateManager")
 		if map_mgr and map_mgr.has_method("reset_map_state"):
-			map_mgr.call("reset_map_state", "boss_fight")
+			map_mgr.call("reset_map_state", "res://scenes/boss_fight.tscn")
 		if sm and sm.has_method("change_scene"):
 			sm.change_scene("res://scenes/boss_fight.tscn", Vector2.ZERO, "", true, 0.3, false, "Boss Fight", true)
 		elif is_inside_tree() and get_tree():

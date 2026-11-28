@@ -122,7 +122,7 @@ func _fade_out_transition_title(hold_duration: float = 0.9, fade_out_duration: f
 func restart_boss_fight(fade_duration: float = 0.3) -> void:
 	var map_mgr := get_node_or_null("/root/MapStateManager")
 	if map_mgr and map_mgr.has_method("reset_map_state"):
-		map_mgr.call("reset_map_state", "boss_fight")
+		map_mgr.call("reset_map_state", "res://scenes/boss_fight.tscn")
 	change_scene("res://scenes/boss_fight.tscn", Vector2.ZERO, "", true, fade_duration, false, "Boss Fight", true)
 
 func change_scene(

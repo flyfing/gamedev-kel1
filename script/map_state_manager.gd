@@ -315,6 +315,16 @@ func _get_nodes_in_group_under(root_node: Node, group_name: String) -> Array[Nod
 
 func reset_map_state(map_key: String) -> void:
 	_map_states.erase(map_key)
+	var target_base := map_key.get_file().get_basename().to_lower()
+	if target_base.is_empty():
+		return
+	var keys_to_erase: Array[String] = []
+	for key in _map_states.keys():
+		var key_str := String(key)
+		if key_str.get_file().get_basename().to_lower() == target_base:
+			keys_to_erase.append(key_str)
+	for key_str in keys_to_erase:
+		_map_states.erase(key_str)
 
 func reset_all_states() -> void:
 	_map_states.clear()
