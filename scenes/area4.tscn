@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://c5vxqerf18nm1" path="res://scenes/treeFire.tscn" id="4_fire"]
 [ext_resource type="PackedScene" path="res://scenes/orc_enemy.tscn" id="5_orc"]
 [ext_resource type="PackedScene" uid="uid://chealpotion01" path="res://ItemCollectable/HealPotion.tscn" id="6_pickup"]
+[ext_resource type="PackedScene" uid="uid://dk2xde4haptvc" path="res://scenes/guardian_enemy.tscn" id="12_kfkn7"]
 [ext_resource type="AudioStream" uid="uid://cktcm30voq1wi" path="res://assets/sounds/music4.mp3" id="14_xvxqm"]
 [ext_resource type="Script" uid="uid://bioomvqwx4xen" path="res://script/area_audio_player.gd" id="15_area_audio"]
 [ext_resource type="PackedScene" path="res://scenes/slime_enemy.tscn" id="16_slime"]
@@ -392,3 +393,21 @@ position = Vector2(402, 1033)
 
 [node name="HealPotion2" parent="." unique_id=673966402 instance=ExtResource("6_pickup")]
 position = Vector2(1281, 314)
+
+[node name="GuardianEnemy" parent="." unique_id=336875453 instance=ExtResource("12_kfkn7")]
+position = Vector2(2130, 714)
+
+[node name="GuardianEnemy2" parent="." unique_id=1029568228 instance=ExtResource("12_kfkn7")]
+position = Vector2(818, 1468)
+
+[node name="GuardianEnemy3" parent="." unique_id=385460048 instance=ExtResource("12_kfkn7")]
+position = Vector2(1370, 349)
+
+[node name="GuardianEnemy4" parent="." unique_id=1981767332 instance=ExtResource("12_kfkn7")]
+position = Vector2(2109, 163)
+
+[node name="GuardianEnemy5" parent="." unique_id=2061424396 instance=ExtResource("12_kfkn7")]
+position = Vector2(2067, 1201)
+
+[node name="GuardianEnemy6" parent="." unique_id=1181733894 instance=ExtResource("12_kfkn7")]
+position = Vector2(2130, 631)
