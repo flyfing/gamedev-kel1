@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://d1tem2p1ckup3" path="res://scenes/item_pickup.tscn" id="6_pickup"]
 [ext_resource type="AudioStream" uid="uid://cb4tyn7h20j7i" path="res://assets/sounds/music3.mp3" id="7_u7jvg"]
 [ext_resource type="Script" uid="uid://bioomvqwx4xen" path="res://script/area_audio_player.gd" id="8_area_audio"]
+[ext_resource type="PackedScene" path="res://scenes/slime_enemy.tscn" id="9_slime"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_5lvls"]
 texture = ExtResource("1_5lvls")
@@ -245,6 +246,22 @@ attack_damage = 18
 [node name="PickupCaveExitHeal" parent="." unique_id=1830003050 instance=ExtResource("6_pickup")]
 position = Vector2(160, 1280)
 item_name = "Heal Potion"
+
+[node name="SlimePurple1" parent="." unique_id=1830003045 instance=ExtResource("9_slime")]
+position = Vector2(640, 1344)
+slime_color = 3
+
+[node name="SlimePurple2" parent="." unique_id=1830003046 instance=ExtResource("9_slime")]
+position = Vector2(1152, 672)
+slime_color = 3
+
+[node name="SlimePurple3" parent="." unique_id=1830003047 instance=ExtResource("9_slime")]
+position = Vector2(1696, 672)
+slime_color = 3
+
+[node name="SlimePurple4" parent="." unique_id=1830003048 instance=ExtResource("9_slime")]
+position = Vector2(2048, 1344)
+slime_color = 3
 
 [node name="PickupPurpleSpeed" parent="." unique_id=1830003051 instance=ExtResource("6_pickup")]
 position = Vector2(640, 512)

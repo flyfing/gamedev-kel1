@@ -7,7 +7,8 @@
 [ext_resource type="PackedScene" path="res://scenes/orc_enemy.tscn" id="5_orc"]
 [ext_resource type="PackedScene" uid="uid://d1tem2p1ckup3" path="res://scenes/item_pickup.tscn" id="6_pickup"]
 [ext_resource type="AudioStream" uid="uid://cktcm30voq1wi" path="res://assets/sounds/music4.mp3" id="14_xvxqm"]
-[ext_resource type="Script" path="res://script/area_audio_player.gd" id="15_area_audio"]
+[ext_resource type="Script" uid="uid://bioomvqwx4xen" path="res://script/area_audio_player.gd" id="15_area_audio"]
+[ext_resource type="PackedScene" path="res://scenes/slime_enemy.tscn" id="16_slime"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ruins4"]
 texture = ExtResource("1_5lvls")
@@ -248,6 +249,111 @@ scale = Vector2(1.35, 1.35)
 max_health = 150
 score_value = 100
 attack_damage = 25
+
+[node name="SlimeBlue1" parent="." unique_id=1205140633 instance=ExtResource("16_slime")]
+position = Vector2(528, 528)
+slime_color = 4
+attack_cooldown = 1.3
+
+[node name="SlimeBlue2" parent="." unique_id=1205140634 instance=ExtResource("16_slime")]
+position = Vector2(776, 904)
+slime_color = 4
+attack_cooldown = 1.3
+
+[node name="SlimeBlue3" parent="." unique_id=1205140635 instance=ExtResource("16_slime")]
+position = Vector2(1312, 448)
+slime_color = 4
+attack_cooldown = 1.3
+
+[node name="SlimeBlue4" parent="." unique_id=1205140636 instance=ExtResource("16_slime")]
+position = Vector2(1792, 1312)
+slime_color = 4
+attack_cooldown = 1.3
+
+[node name="SlimeBlue19" parent="." unique_id=1125736468 instance=ExtResource("16_slime")]
+position = Vector2(2253, 1228)
+slime_color = 4
+attack_cooldown = 1.3
+
+[node name="SlimeBlue20" parent="." unique_id=986640706 instance=ExtResource("16_slime")]
+position = Vector2(2156, 942)
+slime_color = 4
+attack_cooldown = 1.3
+
+[node name="SlimeBlue21" parent="." unique_id=871806092 instance=ExtResource("16_slime")]
+position = Vector2(1991, 609)
+slime_color = 4
+attack_cooldown = 1.3
+
+[node name="SlimeBlue5" parent="." unique_id=146602289 instance=ExtResource("16_slime")]
+position = Vector2(1260, 720)
+slime_color = 4
+attack_cooldown = 1.3
+
+[node name="SlimeBlue6" parent="." unique_id=220773847 instance=ExtResource("16_slime")]
+position = Vector2(1274, 923)
+slime_color = 4
+attack_cooldown = 1.3
+
+[node name="SlimeBlue7" parent="." unique_id=1082525805 instance=ExtResource("16_slime")]
+position = Vector2(1874, 966)
+slime_color = 4
+attack_cooldown = 1.3
+
+[node name="SlimeBlue8" parent="." unique_id=9073205 instance=ExtResource("16_slime")]
+position = Vector2(1703, 182)
+slime_color = 4
+attack_cooldown = 1.3
+
+[node name="SlimeBlue9" parent="." unique_id=1827947524 instance=ExtResource("16_slime")]
+position = Vector2(1853, 157)
+slime_color = 4
+attack_cooldown = 1.3
+
+[node name="SlimeBlue10" parent="." unique_id=2110004080 instance=ExtResource("16_slime")]
+position = Vector2(965, 166)
+slime_color = 4
+attack_cooldown = 1.3
+
+[node name="SlimeBlue11" parent="." unique_id=945979344 instance=ExtResource("16_slime")]
+position = Vector2(953, 659)
+slime_color = 4
+attack_cooldown = 1.3
+
+[node name="SlimeBlue12" parent="." unique_id=9482171 instance=ExtResource("16_slime")]
+position = Vector2(525, 1201)
+slime_color = 4
+attack_cooldown = 1.3
+
+[node name="SlimeBlue13" parent="." unique_id=1968247224 instance=ExtResource("16_slime")]
+position = Vector2(593, 1370)
+slime_color = 4
+attack_cooldown = 1.3
+
+[node name="SlimeBlue14" parent="." unique_id=791484784 instance=ExtResource("16_slime")]
+position = Vector2(227, 711)
+slime_color = 4
+attack_cooldown = 1.3
+
+[node name="SlimeBlue15" parent="." unique_id=1056292414 instance=ExtResource("16_slime")]
+position = Vector2(192, 488)
+slime_color = 4
+attack_cooldown = 1.3
+
+[node name="SlimeBlue16" parent="." unique_id=2130632531 instance=ExtResource("16_slime")]
+position = Vector2(1013, 1248)
+slime_color = 4
+attack_cooldown = 1.3
+
+[node name="SlimeBlue17" parent="." unique_id=1551836537 instance=ExtResource("16_slime")]
+position = Vector2(1290, 1172)
+slime_color = 4
+attack_cooldown = 1.3
+
+[node name="SlimeBlue18" parent="." unique_id=2084059360 instance=ExtResource("16_slime")]
+position = Vector2(1289, 1376)
+slime_color = 4
+attack_cooldown = 1.3
 
 [node name="PickupArenaHealPotion" parent="." unique_id=1305140706 instance=ExtResource("6_pickup")]
 position = Vector2(2048, 384)

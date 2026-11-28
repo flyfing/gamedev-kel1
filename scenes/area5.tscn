@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://d1tem2p1ckup3" path="res://scenes/item_pickup.tscn" id="7_pickup"]
 [ext_resource type="Script" uid="uid://bldh4s5bool35" path="res://script/boss_gate.gd" id="8_gate_script"]
 [ext_resource type="Script" uid="uid://cdat3daqkcm5e" path="res://script/area_bgm.gd" id="9_area_bgm"]
+[ext_resource type="PackedScene" path="res://scenes/slime_enemy.tscn" id="10_slime"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_5lvls"]
 texture = ExtResource("1_5lvls")
@@ -278,6 +279,22 @@ scale = Vector2(1.2, 1.2)
 max_health = 100
 score_value = 50
 attack_damage = 20
+
+[node name="SlimeRed1" parent="." unique_id=1850005056 instance=ExtResource("10_slime")]
+position = Vector2(624, 720)
+slime_color = 5
+
+[node name="SlimeRed2" parent="." unique_id=1850005057 instance=ExtResource("10_slime")]
+position = Vector2(688, 368)
+slime_color = 5
+
+[node name="SlimeRed3" parent="." unique_id=1850005058 instance=ExtResource("10_slime")]
+position = Vector2(1520, 592)
+slime_color = 5
+
+[node name="SlimeRed4" parent="." unique_id=1850005059 instance=ExtResource("10_slime")]
+position = Vector2(1584, 1040)
+slime_color = 5
 
 [node name="PickupEntranceHeal" parent="." unique_id=1850005060 instance=ExtResource("7_pickup")]
 position = Vector2(432, 656)
