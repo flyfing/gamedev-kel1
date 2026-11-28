@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://c5vxqerf18nm1" path="res://scenes/treeFire.tscn" id="5_fire"]
 [ext_resource type="PackedScene" uid="uid://d1tem2p1ckup3" path="res://scenes/item_pickup.tscn" id="6_pickup"]
 [ext_resource type="AudioStream" uid="uid://cb4tyn7h20j7i" path="res://assets/sounds/music3.mp3" id="7_u7jvg"]
+[ext_resource type="Script" path="res://script/area_audio_player.gd" id="8_area_audio"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_5lvls"]
 texture = ExtResource("1_5lvls")
@@ -271,4 +272,8 @@ item_name = "Speed Potion"
 pickup_amount = 2
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=277966488]
+process_mode = 3
 stream = ExtResource("7_u7jvg")
+volume_db = -6.0
+autoplay = true
+script = ExtResource("8_area_audio")

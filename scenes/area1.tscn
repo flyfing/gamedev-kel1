@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" uid="uid://d1tem2p1ckup3" path="res://scenes/item_pickup.tscn" id="12_pickup"]
 [ext_resource type="Texture2D" uid="uid://buvcnirjcvi8h" path="res://assets/images/map/tileset_5levels/five_level_tileset_32x32.png" id="13_5lvls"]
 [ext_resource type="AudioStream" uid="uid://dcej188rahsx2" path="res://assets/sounds/music1.mp3" id="13_gk45v"]
+[ext_resource type="Script" path="res://script/area_audio_player.gd" id="14_area_audio"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_vecsp"]
 texture = ExtResource("1_s6n0d")
@@ -1399,4 +1400,8 @@ position = Vector2(2592, 800)
 item_id = "lantern"
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1761496693]
+process_mode = 3
 stream = ExtResource("13_gk45v")
+volume_db = -6.0
+autoplay = true
+script = ExtResource("14_area_audio")

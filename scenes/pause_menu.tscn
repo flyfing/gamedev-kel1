@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://script/pause_menu.gd" id="1_pause"]
 [ext_resource type="Texture2D" uid="uid://dx1lkg4lb8qv0" path="res://assets/images/ui/play_icon.png" id="2_play"]
 [ext_resource type="Texture2D" uid="uid://32mx7migw8vv" path="res://assets/images/ui/quit_icon.png" id="3_quit"]
+[ext_resource type="Texture2D" uid="uid://crlrlvxh3fpe" path="res://assets/images/ui/slider_grabber.png" id="4_grabber"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_focus"]
 
@@ -89,9 +90,9 @@ corner_radius_bottom_left = 7
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_inner_card"]
 content_margin_left = 18.0
-content_margin_top = 18.0
+content_margin_top = 16.0
 content_margin_right = 18.0
-content_margin_bottom = 18.0
+content_margin_bottom = 16.0
 bg_color = Color(0.239216, 0.129412, 0.0627451, 1)
 border_width_left = 3
 border_width_top = 3
@@ -102,6 +103,75 @@ corner_radius_top_left = 14
 corner_radius_top_right = 14
 corner_radius_bottom_right = 14
 corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sep"]
+bg_color = Color(1, 0.878431, 0.705882, 0.16)
+content_margin_top = 1.0
+content_margin_bottom = 1.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slider_bg"]
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+bg_color = Color(0.12549, 0.0666667, 0.0352941, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.0823529, 0.0431373, 0.0196078, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slider_fill"]
+bg_color = Color(0.956863, 0.403922, 0.0862745, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slider_fill_hi"]
+bg_color = Color(1, 0.509804, 0.2, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vol_btn_normal"]
+bg_color = Color(0.701961, 0.490196, 0.321569, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 5
+border_color = Color(0.117647, 0.0666667, 0.0352941, 1)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vol_btn_hover"]
+bg_color = Color(0.788235, 0.568627, 0.392157, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 5
+border_color = Color(0.117647, 0.0666667, 0.0352941, 1)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vol_btn_pressed"]
+bg_color = Color(0.560784, 0.376471, 0.231373, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.117647, 0.0666667, 0.0352941, 1)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_resume_normal"]
 bg_color = Color(0.956863, 0.403922, 0.0862745, 1)
@@ -440,7 +510,7 @@ theme_override_constants/margin_bottom = 26
 
 [node name="MainVBox" type="VBoxContainer" parent="MenuContainer/CenterContainer/PausePanel/MarginContainer"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 14
 alignment = 1
 
 [node name="HeaderVBox" type="VBoxContainer" parent="MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox"]
@@ -483,11 +553,11 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_inner_card")
 
 [node name="ButtonsVBox" type="VBoxContainer" parent="MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox/InnerCard"]
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 12
 alignment = 1
 
 [node name="ResumeButton" type="Button" parent="MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox/InnerCard/ButtonsVBox"]
-custom_minimum_size = Vector2(300, 56)
+custom_minimum_size = Vector2(300, 52)
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_styles/normal = SubResource("StyleBoxFlat_resume_normal")
@@ -551,7 +621,7 @@ text = "RESUME"
 vertical_alignment = 1
 
 [node name="RestartButton" type="Button" parent="MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox/InnerCard/ButtonsVBox"]
-custom_minimum_size = Vector2(300, 56)
+custom_minimum_size = Vector2(300, 52)
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_styles/normal = SubResource("StyleBoxFlat_restart_normal")
@@ -612,7 +682,7 @@ text = "RESTART"
 vertical_alignment = 1
 
 [node name="MenuButton" type="Button" parent="MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox/InnerCard/ButtonsVBox"]
-custom_minimum_size = Vector2(300, 56)
+custom_minimum_size = Vector2(300, 52)
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_styles/normal = SubResource("StyleBoxFlat_menu_normal")
@@ -675,6 +745,96 @@ theme_override_font_sizes/font_size = 22
 text = "MENU"
 vertical_alignment = 1
 
+[node name="VolumeSep" type="HSeparator" parent="MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox/InnerCard/ButtonsVBox"]
+layout_mode = 2
+theme_override_styles/separator = SubResource("StyleBoxFlat_sep")
+
+[node name="VolumeSection" type="VBoxContainer" parent="MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox/InnerCard/ButtonsVBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="VolumeHeaderRow" type="HBoxContainer" parent="MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox/InnerCard/ButtonsVBox/VolumeSection"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="VolumeIcon" type="Control" parent="MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox/InnerCard/ButtonsVBox/VolumeSection/VolumeHeaderRow"]
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="VolumeTitleLabel" type="Label" parent="MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox/InnerCard/ButtonsVBox/VolumeSection/VolumeHeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.960784, 0.878431, 1)
+theme_override_colors/font_outline_color = Color(0.117647, 0.0666667, 0.0352941, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 14
+text = "VOLUME SUARA"
+vertical_alignment = 1
+
+[node name="VolumeValueLabel" type="Label" parent="MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox/InnerCard/ButtonsVBox/VolumeSection/VolumeHeaderRow"]
+custom_minimum_size = Vector2(48, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.847059, 0.4, 1)
+theme_override_colors/font_outline_color = Color(0.117647, 0.0666667, 0.0352941, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 15
+text = "100%"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="VolumeControlsRow" type="HBoxContainer" parent="MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox/InnerCard/ButtonsVBox/VolumeSection"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="VolumeDownButton" type="Button" parent="MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox/InnerCard/ButtonsVBox/VolumeSection/VolumeControlsRow"]
+custom_minimum_size = Vector2(34, 32)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+tooltip_text = "Kecilkan suara"
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.117647, 0.0666667, 0.0352941, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_vol_btn_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_vol_btn_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_vol_btn_hover")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
+text = "-"
+
+[node name="VolumeSlider" type="HSlider" parent="MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox/InnerCard/ButtonsVBox/VolumeSection/VolumeControlsRow"]
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+focus_mode = 0
+theme_override_icons/grabber = ExtResource("4_grabber")
+theme_override_icons/grabber_highlight = ExtResource("4_grabber")
+theme_override_styles/slider = SubResource("StyleBoxFlat_slider_bg")
+theme_override_styles/grabber_area = SubResource("StyleBoxFlat_slider_fill")
+theme_override_styles/grabber_area_highlight = SubResource("StyleBoxFlat_slider_fill_hi")
+max_value = 100.0
+step = 1.0
+value = 100.0
+
+[node name="VolumeUpButton" type="Button" parent="MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox/InnerCard/ButtonsVBox/VolumeSection/VolumeControlsRow"]
+custom_minimum_size = Vector2(34, 32)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+tooltip_text = "Besarkan suara"
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.117647, 0.0666667, 0.0352941, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_vol_btn_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_vol_btn_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_vol_btn_hover")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
+text = "+"
+
 [node name="HintPill" type="PanelContainer" parent="MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox"]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_hint_pill")
@@ -683,6 +843,6 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_hint_pill")
 layout_mode = 2
 theme_override_colors/font_color = Color(0.862745, 0.772549, 0.65098, 1)
 theme_override_font_sizes/font_size = 11
-text = "ESC: Lanjut   •   W/S: Pilih   •   Enter: OK"
+text = "ESC: Lanjut   •   W/S: Pilih   •   A/D: Volume   •   Enter: OK"
 horizontal_alignment = 1
 vertical_alignment = 1

@@ -6,6 +6,8 @@
 [ext_resource type="PackedScene" path="res://scenes/orc_enemy.tscn" id="4_7gem7"]
 [ext_resource type="PackedScene" uid="uid://c5vxqerf18nm1" path="res://scenes/treeFire.tscn" id="5_x701v"]
 [ext_resource type="PackedScene" uid="uid://d1tem2p1ckup3" path="res://scenes/item_pickup.tscn" id="6_7e4l3"]
+[ext_resource type="AudioStream" uid="uid://cwjuc8nc8u1oj" path="res://assets/sounds/music2.mp3" id="7_music2"]
+[ext_resource type="Script" uid="uid://bioomvqwx4xen" path="res://script/area_audio_player.gd" id="8_area_audio"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_mine2"]
 texture = ExtResource("1_fd603")
@@ -281,3 +283,10 @@ pickup_amount = 2
 position = Vector2(3136, 1504)
 item_id = "bomb"
 pickup_amount = 2
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1305140799]
+process_mode = 3
+stream = ExtResource("7_music2")
+volume_db = -6.0
+autoplay = true
+script = ExtResource("8_area_audio")

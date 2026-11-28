@@ -27,6 +27,13 @@ const GOLD_ACCENT := Color(1.0, 0.827451, 0.360784, 1.0)
 @onready var menu_button: Button = $MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox/InnerCard/ButtonsVBox/MenuButton
 @onready var menu_label: Label = $MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox/InnerCard/ButtonsVBox/MenuButton/HBoxContainer/MenuLabel
 
+@onready var volume_icon: Control = $MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox/InnerCard/ButtonsVBox/VolumeSection/VolumeHeaderRow/VolumeIcon
+@onready var volume_title_label: Label = $MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox/InnerCard/ButtonsVBox/VolumeSection/VolumeHeaderRow/VolumeTitleLabel
+@onready var volume_value_label: Label = $MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox/InnerCard/ButtonsVBox/VolumeSection/VolumeHeaderRow/VolumeValueLabel
+@onready var volume_down_button: Button = $MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox/InnerCard/ButtonsVBox/VolumeSection/VolumeControlsRow/VolumeDownButton
+@onready var volume_slider: HSlider = $MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox/InnerCard/ButtonsVBox/VolumeSection/VolumeControlsRow/VolumeSlider
+@onready var volume_up_button: Button = $MenuContainer/CenterContainer/PausePanel/MarginContainer/MainVBox/InnerCard/ButtonsVBox/VolumeSection/VolumeControlsRow/VolumeUpButton
+
 var buttons: Array[Button] = []
 var current_index: int = 0
 var is_menu_open: bool = false
@@ -36,6 +43,7 @@ var _is_blocked_by_death: bool = false
 var _is_action_locked: bool = false
 var _panel_tween: Tween = null
 var _button_tweens: Dictionary = {}
+var _current_volume_pct: float = 100.0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -45,9 +53,19 @@ func _ready() -> void:
 	_setup_custom_icons()
 	_setup_hud_button()
 	_setup_buttons()
+	_setup_volume_controls()
 	_bind_player()
+	_sync_volume_from_settings()
+	var gs := get_node_or_null("/root/GameSettings")
+	if gs and gs.has_signal("settings_changed") and not gs.settings_changed.is_connected(_sync_volume_from_settings):
+		gs.settings_changed.connect(_sync_volume_from_settings)
 	close_pause_menu(false)
 	call_deferred("_sync_pivots")
+
+func _exit_tree() -> void:
+	var gs := get_node_or_null("/root/GameSettings")
+	if gs and gs.has_signal("settings_changed") and gs.settings_changed.is_connected(_sync_volume_from_settings):
+		gs.settings_changed.disconnect(_sync_volume_from_settings)
 
 func _ensure_nodes() -> void:
 	if not menu_container:
@@ -81,9 +99,12 @@ func _setup_fonts() -> void:
 	bold_font.font_weight = 900
 	bold_font.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
 	
-	for lbl in [hud_menu_label, title_label, resume_label, restart_label, menu_label]:
+	for lbl in [hud_menu_label, title_label, resume_label, restart_label, menu_label, volume_title_label, volume_value_label]:
 		if lbl:
 			lbl.add_theme_font_override("font", bold_font)
+	for btn in [volume_down_button, volume_up_button]:
+		if btn:
+			btn.add_theme_font_override("font", bold_font)
 
 func _setup_custom_icons() -> void:
 	if hud_menu_bars_icon and not hud_menu_bars_icon.draw.is_connected(_draw_menu_bars_icon):
@@ -95,6 +116,9 @@ func _setup_custom_icons() -> void:
 	if restart_icon and not restart_icon.draw.is_connected(_draw_restart_icon):
 		restart_icon.draw.connect(_draw_restart_icon)
 		restart_icon.queue_redraw()
+	if volume_icon and not volume_icon.draw.is_connected(_draw_volume_icon):
+		volume_icon.draw.connect(_draw_volume_icon)
+		volume_icon.queue_redraw()
 
 func _sync_pivots() -> void:
 	if pause_panel:
@@ -102,6 +126,9 @@ func _sync_pivots() -> void:
 	if hud_menu_button:
 		hud_menu_button.pivot_offset = hud_menu_button.size * 0.5
 	for btn in buttons:
+		if btn:
+			btn.pivot_offset = btn.size * 0.5
+	for btn in [volume_down_button, volume_up_button]:
 		if btn:
 			btn.pivot_offset = btn.size * 0.5
 
@@ -167,6 +194,74 @@ func _setup_buttons() -> void:
 			_update_button_highlights()
 		)
 
+func _setup_volume_controls() -> void:
+	if volume_slider:
+		volume_slider.focus_mode = Control.FOCUS_NONE
+		volume_slider.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		if not volume_slider.value_changed.is_connected(_on_volume_slider_changed):
+			volume_slider.value_changed.connect(_on_volume_slider_changed)
+	_setup_volume_step_button(volume_down_button, -5.0)
+	_setup_volume_step_button(volume_up_button, 5.0)
+
+func _setup_volume_step_button(btn: Button, delta_pct: float) -> void:
+	if not btn:
+		return
+	btn.focus_mode = Control.FOCUS_NONE
+	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var cb := _adjust_volume.bind(delta_pct, false)
+	if not btn.pressed.is_connected(cb):
+		btn.pressed.connect(cb)
+	btn.mouse_entered.connect(func() -> void:
+		_animate_button(btn, Vector2(1.07, 1.07), Color(1.08, 1.08, 1.08, 1.0), 0.12)
+	)
+	btn.mouse_exited.connect(func() -> void:
+		_animate_button(btn, Vector2.ONE, Color.WHITE, 0.14)
+	)
+	btn.button_down.connect(func() -> void:
+		_animate_button(btn, Vector2(0.94, 0.94), Color(0.92, 0.92, 0.92, 1.0), 0.08)
+	)
+	btn.button_up.connect(func() -> void:
+		var hov := btn.is_hovered()
+		_animate_button(btn, Vector2(1.07, 1.07) if hov else Vector2.ONE, Color(1.08, 1.08, 1.08, 1.0) if hov else Color.WHITE, 0.1)
+	)
+
+func _sync_volume_from_settings() -> void:
+	var gs := get_node_or_null("/root/GameSettings")
+	var vol_pct := roundf((float(gs.master_volume) if gs else 1.0) * 100.0)
+	_current_volume_pct = clampf(vol_pct, 0.0, 100.0)
+	if volume_slider:
+		volume_slider.set_value_no_signal(_current_volume_pct)
+	_update_volume_ui(_current_volume_pct)
+
+func _on_volume_slider_changed(val: float) -> void:
+	_current_volume_pct = clampf(val, 0.0, 100.0)
+	_update_volume_ui(_current_volume_pct)
+	var gs := get_node_or_null("/root/GameSettings")
+	if gs and gs.has_method("set_master_volume"):
+		gs.call("set_master_volume", _current_volume_pct / 100.0, true)
+	elif gs:
+		gs.master_volume = _current_volume_pct / 100.0
+		gs.save_settings()
+
+func _adjust_volume(delta_pct: float, play_feedback: bool = false) -> void:
+	if _is_action_locked:
+		return
+	var next_val := clampf(_current_volume_pct + delta_pct, 0.0, 100.0)
+	if volume_slider:
+		volume_slider.value = next_val
+	else:
+		_on_volume_slider_changed(next_val)
+	if play_feedback:
+		var ui_sound := get_node_or_null("/root/UISound")
+		if ui_sound and ui_sound.has_method("play_hover"):
+			ui_sound.call("play_hover")
+
+func _update_volume_ui(vol_pct: float) -> void:
+	if volume_value_label:
+		volume_value_label.text = "%d%%" % roundi(vol_pct)
+	if volume_icon:
+		volume_icon.queue_redraw()
+
 func _can_open_pause() -> bool:
 	if _is_blocked_by_death or _is_action_locked:
 		return false
@@ -190,13 +285,14 @@ func _refresh_hud_button_visibility() -> void:
 func _input(event: InputEvent) -> void:
 	if _is_action_locked:
 		return
-	if not (event is InputEventKey and event.is_pressed() and not event.is_echo()):
+	if not (event is InputEventKey and event.is_pressed()):
 		return
 	
 	var key_event := event as InputEventKey
+	var is_echo := key_event.is_echo()
 	
 	# Tombol Escape: Membuka dan menutup Pause Menu
-	if key_event.keycode == KEY_ESCAPE:
+	if key_event.keycode == KEY_ESCAPE and not is_echo:
 		if is_menu_open:
 			resume_game()
 			var vp := get_viewport()
@@ -209,16 +305,22 @@ func _input(event: InputEvent) -> void:
 				vp.set_input_as_handled()
 		return
 	
-	# Jika Pause Menu sedang terbuka, tangani navigasi keyboard
+	# Jika Pause Menu sedang terbuka, tangani navigasi keyboard & volume
 	if is_menu_open:
 		var handled := false
-		if key_event.keycode == KEY_W or key_event.keycode == KEY_UP:
+		if (key_event.keycode == KEY_W or key_event.keycode == KEY_UP) and not is_echo:
 			_move_selection(-1)
 			handled = true
-		elif key_event.keycode == KEY_S or key_event.keycode == KEY_DOWN:
+		elif (key_event.keycode == KEY_S or key_event.keycode == KEY_DOWN) and not is_echo:
 			_move_selection(1)
 			handled = true
-		elif key_event.keycode == KEY_ENTER or key_event.keycode == KEY_KP_ENTER or key_event.keycode == KEY_SPACE:
+		elif key_event.keycode == KEY_A or key_event.keycode == KEY_LEFT:
+			_adjust_volume(-5.0, not is_echo)
+			handled = true
+		elif key_event.keycode == KEY_D or key_event.keycode == KEY_RIGHT:
+			_adjust_volume(5.0, not is_echo)
+			handled = true
+		elif (key_event.keycode == KEY_ENTER or key_event.keycode == KEY_KP_ENTER or key_event.keycode == KEY_SPACE) and not is_echo:
 			_activate_current_selection()
 			handled = true
 		
@@ -238,6 +340,7 @@ func open_pause_menu() -> void:
 		return
 	
 	_ensure_nodes()
+	_sync_volume_from_settings()
 	is_menu_open = true
 	var tree := get_tree()
 	if tree:
@@ -326,6 +429,12 @@ func _lock_actions() -> void:
 			btn.disabled = true
 	if hud_menu_button:
 		hud_menu_button.disabled = true
+	if volume_down_button:
+		volume_down_button.disabled = true
+	if volume_up_button:
+		volume_up_button.disabled = true
+	if volume_slider:
+		volume_slider.editable = false
 
 func _transition_preserve_state(target_path: String) -> void:
 	var scene_manager := get_node_or_null("/root/SceneManager")
@@ -478,3 +587,39 @@ func _draw_restart_icon() -> void:
 	])
 	restart_icon.draw_colored_polygon(outer_tri, OUTLINE_DARK)
 	restart_icon.draw_colored_polygon(inner_tri, Color.WHITE)
+
+func _draw_volume_icon() -> void:
+	if not volume_icon:
+		return
+	var body_outer := PackedVector2Array([
+		Vector2(1.0, 6.0),
+		Vector2(5.5, 6.0),
+		Vector2(10.5, 1.8),
+		Vector2(11.8, 1.8),
+		Vector2(11.8, 18.2),
+		Vector2(10.5, 18.2),
+		Vector2(5.5, 14.0),
+		Vector2(1.0, 14.0)
+	])
+	var body_inner := PackedVector2Array([
+		Vector2(2.3, 7.3),
+		Vector2(6.0, 7.3),
+		Vector2(10.4, 3.6),
+		Vector2(10.4, 16.4),
+		Vector2(6.0, 12.7),
+		Vector2(2.3, 12.7)
+	])
+	volume_icon.draw_colored_polygon(body_outer, OUTLINE_DARK)
+	volume_icon.draw_colored_polygon(body_inner, CREAM_LIGHT)
+	if _current_volume_pct <= 0.5:
+		volume_icon.draw_line(Vector2(13.5, 7.0), Vector2(18.5, 13.0), OUTLINE_DARK, 3.4)
+		volume_icon.draw_line(Vector2(18.5, 7.0), Vector2(13.5, 13.0), OUTLINE_DARK, 3.4)
+		volume_icon.draw_line(Vector2(13.5, 7.0), Vector2(18.5, 13.0), Color(0.95, 0.35, 0.25, 1.0), 1.8)
+		volume_icon.draw_line(Vector2(18.5, 7.0), Vector2(13.5, 13.0), Color(0.95, 0.35, 0.25, 1.0), 1.8)
+	else:
+		var origin := Vector2(11.2, 10.0)
+		volume_icon.draw_arc(origin, 3.8, -0.65, 0.65, 12, OUTLINE_DARK, 3.6, true)
+		volume_icon.draw_arc(origin, 3.8, -0.65, 0.65, 12, GOLD_ACCENT, 1.8, true)
+		if _current_volume_pct >= 50.0:
+			volume_icon.draw_arc(origin, 6.8, -0.72, 0.72, 14, OUTLINE_DARK, 3.6, true)
+			volume_icon.draw_arc(origin, 6.8, -0.72, 0.72, 14, GOLD_ACCENT, 1.8, true)
