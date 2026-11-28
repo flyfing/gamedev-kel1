@@ -8,17 +8,28 @@ signal closed
 ## atau mengedit array ini di GDScript. Item baru otomatis tersusun ke bawah dan bisa di-scroll.
 @export var credits_data: Array[Dictionary] = [
 	{
-		"category": "Sprites",
+		"category": "Game System & Logic",
 		"items": [
-			"player sprite - nama123",
-			"enemy sprite - nama345",
+			"- Hafy",
+			"- Abner",
+		]
+	},
+	{
+		"category": "Scene",
+		"items": [
+			"- Abner",
+			"- Fajar",
+			"- Kayla",
+			"- Andrew",
+			"- Hafy",
 		]
 	},
 	{
 		"category": "Audio",
 		"items": [
-			"lagu awal - orang123",
-			"boss fight - teman pembuat 115"
+			"- Kayla",
+			"- Fajar",
+			"- Abner",
 		]
 	}
 ]
