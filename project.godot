@@ -22,6 +22,7 @@ GameSettings="*res://script/game_settings.gd"
 MapStateManager="*res://script/map_state_manager.gd"
 ScoreManager="*res://script/score_manager.gd"
 UISound="*res://script/ui_sound.gd"
+CheatConsole="*res://script/cheat_console.gd"
 
 [display]
 

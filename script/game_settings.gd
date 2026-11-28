@@ -14,6 +14,7 @@ var show_hp_text: bool = DEFAULT_SHOW_HP_TEXT
 var camera_zoom: float = DEFAULT_CAMERA_ZOOM
 var fullscreen: bool = DEFAULT_FULLSCREEN
 var master_volume: float = DEFAULT_MASTER_VOLUME
+var cheat_enabled: bool = false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -51,11 +52,18 @@ func reset_to_defaults(save_after: bool = true) -> void:
 	camera_zoom = DEFAULT_CAMERA_ZOOM
 	fullscreen = DEFAULT_FULLSCREEN
 	master_volume = DEFAULT_MASTER_VOLUME
+	cheat_enabled = false
 	if save_after:
 		save_settings()
 	else:
 		apply_audio_settings()
 		settings_changed.emit()
+
+func set_cheat_enabled(enabled: bool) -> void:
+	if cheat_enabled == enabled:
+		return
+	cheat_enabled = enabled
+	settings_changed.emit()
 
 func set_master_volume(volume_linear: float, save_after: bool = true) -> void:
 	master_volume = clampf(volume_linear, 0.0, 1.0)

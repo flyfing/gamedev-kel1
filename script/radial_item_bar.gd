@@ -195,6 +195,9 @@ func _apply_slot_transforms() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if get_tree() and get_tree().paused:
 		return
+	var cheat := get_node_or_null("/root/CheatConsole")
+	if cheat and cheat.get("is_open") == true:
+		return
 	
 	# 1. Mouse Scroll Wheel (Atas / Bawah) & Hold Layar untuk Potion
 	if event is InputEventMouseButton:

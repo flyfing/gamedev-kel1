@@ -265,6 +265,9 @@ func _update_volume_ui(vol_pct: float) -> void:
 func _can_open_pause() -> bool:
 	if _is_blocked_by_death or _is_action_locked:
 		return false
+	var cheat := get_node_or_null("/root/CheatConsole")
+	if cheat and cheat.get("is_open") == true:
+		return false
 	if is_instance_valid(_target_player) and "current_health" in _target_player:
 		if int(_target_player.get("current_health")) <= 0:
 			return false
@@ -284,6 +287,9 @@ func _refresh_hud_button_visibility() -> void:
 
 func _input(event: InputEvent) -> void:
 	if _is_action_locked:
+		return
+	var cheat := get_node_or_null("/root/CheatConsole")
+	if cheat and cheat.get("is_open") == true:
 		return
 	if not (event is InputEventKey and event.is_pressed()):
 		return
