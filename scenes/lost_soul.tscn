@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://script/lost_soul.gd" id="1_soul_script"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_soul"]
+radius = 16.0
+
+[node name="LostSoul" type="Area2D"]
+z_index = 5
+script = ExtResource("1_soul_script")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_soul")
+debug_color = Color(0.35, 0.85, 1.0, 0.3)
