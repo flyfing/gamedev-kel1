@@ -22,6 +22,9 @@ const SPEED_BOOST_SCENE := preload("res://ItemCollectable/SpeedBoost.tscn")
 @export var player_path: NodePath = ^"../Player"
 @export var boss_path: NodePath = ^"../orc_boss"
 @export var activation_area_path: NodePath = ^"../BossActivationArea"
+@export var entrance_area_path: NodePath = ^"../ArenaEntranceArea"
+@export var return_gate_wall_path: NodePath = ^"../ArenaBoundaries/ReturnGateWall"
+@export var entrance_gate_visual_path: NodePath = ^"../EntranceGateVisual"
 @export var player_spawn_path: NodePath = ^"../PlayerSpawnPoint"
 @export var boss_spawn_path: NodePath = ^"../BossSpawnPoint"
 @export var enemy_spawn_points_path: NodePath = ^"../EnemySpawnPoints"
@@ -30,6 +33,9 @@ const SPEED_BOOST_SCENE := preload("res://ItemCollectable/SpeedBoost.tscn")
 var player: Player = null
 var boss: CharacterBody2D = null
 var activation_area: Area2D = null
+var entrance_area: Area2D = null
+var return_gate_wall: CollisionShape2D = null
+var entrance_gate_visual: CanvasItem = null
 var boss_ui: CanvasLayer = null
 
 var _boss_panel: Control = null
@@ -42,6 +48,7 @@ var _victory_panel: Control = null
 var _intro_started: bool = false
 var _fight_active: bool = false
 var _boss_is_dead: bool = false
+var _arena_entrance_locked: bool = false
 var orc_kill_count: int = 0
 var _counted_enemy_ids: Dictionary = {}
 var _banner_tween: Tween = null
@@ -71,6 +78,9 @@ func _resolve_nodes() -> void:
 	player = get_node_or_null(player_path) as Player
 	boss = get_node_or_null(boss_path) as CharacterBody2D
 	activation_area = get_node_or_null(activation_area_path) as Area2D
+	entrance_area = get_node_or_null(entrance_area_path) as Area2D
+	return_gate_wall = get_node_or_null(return_gate_wall_path) as CollisionShape2D
+	entrance_gate_visual = get_node_or_null(entrance_gate_visual_path) as CanvasItem
 	boss_ui = get_node_or_null(boss_ui_path) as CanvasLayer
 
 	if boss_ui:
@@ -134,12 +144,33 @@ func _connect_signals() -> void:
 		if not player.died.is_connected(_on_player_died):
 			player.died.connect(_on_player_died)
 
+func _on_arena_entrance_entered(body: Node2D) -> void:
+	if _arena_entrance_locked:
+		return
+	if not (body is Player or body.is_in_group("player")):
+		return
+	_lock_arena_entrance()
+
+func _lock_arena_entrance() -> void:
+	if _arena_entrance_locked:
+		return
+	_arena_entrance_locked = true
+	if entrance_area:
+		entrance_area.set_deferred("monitoring", false)
+	if return_gate_wall:
+		return_gate_wall.set_deferred("disabled", false)
+	if player:
+		var cam := player.get_node_or_null("Camera2D") as Camera2D
+		if cam:
+			cam.limit_bottom = 576
+
 func _on_activation_area_body_entered(body: Node2D) -> void:
 	if _intro_started or _fight_active or _boss_is_dead:
 		return
 	if not (body is Player or body.is_in_group("player")):
 		return
 
+	_lock_arena_entrance()
 	_intro_started = true
 	if activation_area:
 		activation_area.set_deferred("monitoring", false)
@@ -311,6 +342,7 @@ func restore_boss_state_from_flags(map_mgr: Node, map_key: String) -> void:
 		return
 	_intro_started = true
 	_fight_active = true
+	_lock_arena_entrance()
 	if activation_area:
 		activation_area.set_deferred("monitoring", false)
 	orc_kill_count = maxi(0, int(map_mgr.call("get_map_flag", map_key, "orc_kill_count", 0)))
