@@ -9,7 +9,8 @@
 [ext_resource type="Script" uid="uid://bldh4s5bool35" path="res://script/boss_gate.gd" id="8_gate_script"]
 [ext_resource type="Script" uid="uid://cdat3daqkcm5e" path="res://script/area_bgm.gd" id="9_area_bgm"]
 [ext_resource type="PackedScene" path="res://scenes/slime_enemy.tscn" id="10_slime"]
-[ext_resource type="Script" path="res://script/fire_rain_spawner.gd" id="11_fire_rain"]
+[ext_resource type="Script" uid="uid://dnwuwxi8bhxv1" path="res://script/fire_rain_spawner.gd" id="11_fire_rain"]
+[ext_resource type="PackedScene" uid="uid://dk2xde4haptvc" path="res://scenes/guardian_enemy.tscn" id="11_w544u"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_5lvls"]
 texture = ExtResource("1_5lvls")
@@ -297,6 +298,38 @@ slime_color = 5
 position = Vector2(1584, 1040)
 slime_color = 5
 
+[node name="SlimeRed5" parent="." unique_id=663575770 instance=ExtResource("10_slime")]
+position = Vector2(1604, 879)
+slime_color = 5
+
+[node name="SlimeRed6" parent="." unique_id=1643976907 instance=ExtResource("10_slime")]
+position = Vector2(1622, 732)
+slime_color = 5
+
+[node name="SlimeRed7" parent="." unique_id=201612175 instance=ExtResource("10_slime")]
+position = Vector2(885, 539)
+slime_color = 5
+
+[node name="SlimeRed8" parent="." unique_id=479439243 instance=ExtResource("10_slime")]
+position = Vector2(864, 922)
+slime_color = 5
+
+[node name="SlimeRed9" parent="." unique_id=1688223173 instance=ExtResource("10_slime")]
+position = Vector2(429, 525)
+slime_color = 5
+
+[node name="SlimeRed10" parent="." unique_id=798265098 instance=ExtResource("10_slime")]
+position = Vector2(472, 922)
+slime_color = 5
+
+[node name="SlimeRed11" parent="." unique_id=1754125427 instance=ExtResource("10_slime")]
+position = Vector2(559, 1246)
+slime_color = 5
+
+[node name="SlimeRed12" parent="." unique_id=1310595400 instance=ExtResource("10_slime")]
+position = Vector2(945, 1234)
+slime_color = 5
+
 [node name="PickupEntranceHeal" parent="." unique_id=1850005060 instance=ExtResource("7_pickup")]
 position = Vector2(432, 656)
 item_name = "Heal Potion"
@@ -328,3 +361,15 @@ bgm_path = "res://assets/sounds/area5_bgm.mp3"
 
 [node name="FireRainSpawner" type="Node2D" parent="." unique_id=1850005071]
 script = ExtResource("11_fire_rain")
+
+[node name="GuardianEnemy" parent="." unique_id=336875453 instance=ExtResource("11_w544u")]
+position = Vector2(2095, 720)
+
+[node name="GuardianEnemy2" parent="." unique_id=905477902 instance=ExtResource("11_w544u")]
+position = Vector2(2097, 987)
+
+[node name="GuardianEnemy3" parent="." unique_id=941771746 instance=ExtResource("11_w544u")]
+position = Vector2(1097, 701)
+
+[node name="GuardianEnemy4" parent="." unique_id=1736111963 instance=ExtResource("11_w544u")]
+position = Vector2(1125, 1249)

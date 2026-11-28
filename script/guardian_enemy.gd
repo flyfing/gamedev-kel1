@@ -4,7 +4,7 @@ extends OrcEnemy
 ## Guardian Enemy:
 ## - Menggunakan data & state machine OrcEnemy sebagai dasar
 ## - 2x lebih tebal dari Orc biasa (max_health = 120)
-## - Sedikit lebih lambat (walk_speed = 35, chase_speed = 72, sprint_speed = 105)
+## - Kecepatan sama dengan Orc biasa (walk_speed = 45, chase_speed = 95, sprint_speed = 138)
 ## - Bisa berjalan & berlari sambil menyerang (walk_attack / run_attack)
 
 const WALK_ATTACK_TEX: Texture2D = preload("res://assets/images/guardian/orc2_walk_attack_full.png")
@@ -12,7 +12,18 @@ const RUN_ATTACK_TEX: Texture2D = preload("res://assets/images/guardian/orc2_run
 
 var _current_attack_anim_prefix: String = "attack"
 
+func _init() -> void:
+	max_health = 120
+	walk_speed = 45.0
+	chase_speed = 95.0
+	sprint_speed = 138.0
+	detection_radius = 200.0
+
 func _ready() -> void:
+	walk_speed = 45.0
+	chase_speed = 95.0
+	sprint_speed = 138.0
+	detection_radius = 200.0
 	super._ready()
 	_register_moving_attack_animations()
 

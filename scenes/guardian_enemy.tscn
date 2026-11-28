@@ -1261,16 +1261,17 @@ radius = 32.0
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_detection"]
 resource_local_to_scene = true
-radius = 150.0
+radius = 200.0
 
 [node name="GuardianEnemy" type="CharacterBody2D" unique_id=336875453]
 y_sort_enabled = true
 motion_mode = 1
 script = ExtResource("1_script")
 max_health = 120
-walk_speed = 35.0
-chase_speed = 72.0
-sprint_speed = 105.0
+walk_speed = 45.0
+chase_speed = 95.0
+sprint_speed = 138.0
+detection_radius = 200.0
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=55105872]
 texture_filter = 1

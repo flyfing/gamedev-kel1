@@ -264,6 +264,42 @@ slime_color = 3
 position = Vector2(1656, 1203)
 slime_color = 3
 
+[node name="SlimePurple5" parent="." unique_id=244312526 instance=ExtResource("9_slime")]
+position = Vector2(754, 956)
+slime_color = 3
+
+[node name="SlimePurple6" parent="." unique_id=135017651 instance=ExtResource("9_slime")]
+position = Vector2(533, 921)
+slime_color = 3
+
+[node name="SlimePurple7" parent="." unique_id=1905524510 instance=ExtResource("9_slime")]
+position = Vector2(915, 1268)
+slime_color = 3
+
+[node name="SlimePurple8" parent="." unique_id=53758095 instance=ExtResource("9_slime")]
+position = Vector2(809, 328)
+slime_color = 3
+
+[node name="SlimePurple9" parent="." unique_id=1286260207 instance=ExtResource("9_slime")]
+position = Vector2(1419, 1011)
+slime_color = 3
+
+[node name="SlimePurple10" parent="." unique_id=1671424264 instance=ExtResource("9_slime")]
+position = Vector2(1380, 343)
+slime_color = 3
+
+[node name="SlimePurple11" parent="." unique_id=1006884879 instance=ExtResource("9_slime")]
+position = Vector2(2081, 860)
+slime_color = 3
+
+[node name="SlimePurple12" parent="." unique_id=308920721 instance=ExtResource("9_slime")]
+position = Vector2(1957, 453)
+slime_color = 3
+
+[node name="SlimePurple13" parent="." unique_id=537847362 instance=ExtResource("9_slime")]
+position = Vector2(2266, 665)
+slime_color = 3
+
 [node name="PickupPurpleSpeed" parent="." unique_id=1830003051 instance=ExtResource("6_pickup")]
 position = Vector2(640, 512)
 item_id = "speed_potion"
@@ -291,9 +327,7 @@ pickup_amount = 2
 
 [node name="Area3AmbushGate" parent="." unique_id=1830003060 instance=ExtResource("10_ambush")]
 position = Vector2(2368, 1344)
-orc_scene = null
 guardian_offsets = null
-orc_offsets = null
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=277966488]
 process_mode = 3
