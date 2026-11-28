@@ -1371,7 +1371,7 @@ position_smoothing_speed = 8.0
 
 [node name="Transition" parent="." unique_id=1204737860 instance=ExtResource("7_u7mts")]
 position = Vector2(2974, 1376)
-target_scene = "uid://bjns784p00nwy"
+target_scene = "uid://cxc6575oo0opw"
 target_spawn_point = "MasukA"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Transition" unique_id=1575452239]

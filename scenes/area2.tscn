@@ -178,7 +178,7 @@ shape = SubResource("Rect_trans_exit")
 
 [node name="Transition2" parent="." unique_id=1365615749 instance=ExtResource("3_sa6wt")]
 position = Vector2(16, 656)
-target_scene = "uid://dlr7xcvaphe5t"
+target_scene = "uid://cxc6575oo0opw"
 target_spawn_point = "MasukB"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Transition2" unique_id=652415898]

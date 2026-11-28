@@ -13,7 +13,7 @@ var _title_tween: Tween = null
 
 const AREA_TITLES := {
 	"area1": "Area 1",
-	"area1b": "Area 1B",
+	"area1b": "",
 	"area2": "Area 2",
 	"area3": "Area 3",
 	"area4": "Area 4",
