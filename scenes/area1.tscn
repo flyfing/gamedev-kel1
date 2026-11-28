@@ -13,7 +13,7 @@
 [ext_resource type="PackedScene" uid="uid://d1tem2p1ckup3" path="res://scenes/item_pickup.tscn" id="12_pickup"]
 [ext_resource type="Texture2D" uid="uid://buvcnirjcvi8h" path="res://assets/images/map/tileset_5levels/five_level_tileset_32x32.png" id="13_5lvls"]
 [ext_resource type="AudioStream" uid="uid://dcej188rahsx2" path="res://assets/sounds/music1.mp3" id="13_gk45v"]
-[ext_resource type="Script" path="res://script/area_audio_player.gd" id="14_area_audio"]
+[ext_resource type="Script" uid="uid://bioomvqwx4xen" path="res://script/area_audio_player.gd" id="14_area_audio"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_vecsp"]
 texture = ExtResource("1_s6n0d")
@@ -1371,7 +1371,7 @@ position_smoothing_speed = 8.0
 
 [node name="Transition" parent="." unique_id=1204737860 instance=ExtResource("7_u7mts")]
 position = Vector2(2974, 1376)
-target_scene = "uid://cxc6575oo0opw"
+target_scene = "uid://bjns784p00nwy"
 target_spawn_point = "MasukA"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Transition" unique_id=1575452239]
