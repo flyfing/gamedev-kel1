@@ -1,0 +1,54 @@
+[gd_scene format=3 uid="uid://cbombpickup01"]
+
+[ext_resource type="Script" path="res://ItemCollectable/bomb_pickup.gd" id="1_bomb_script"]
+[ext_resource type="Texture2D" uid="uid://jowv1lenrfti" path="res://assets/images/ui/icon_bomb.png" id="2_bomb_icon"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_bomb"]
+radius = 16.0
+
+[node name="Bomb" type="Area2D"]
+texture_filter = 1
+y_sort_enabled = true
+script = ExtResource("1_bomb_script")
+item_id = "bomb"
+item_name = "Bomb"
+icon_texture = ExtResource("2_bomb_icon")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture_filter = 1
+position = Vector2(0, -6)
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("2_bomb_icon")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_bomb")
+
+[node name="PromptLabel" type="Label" parent="."]
+visible = false
+texture_filter = 1
+offset_left = -24.0
+offset_top = -34.0
+offset_right = 24.0
+offset_bottom = -16.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.0666667, 0.0745098, 0.0941176, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 10
+text = "[F]"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="AmountLabel" type="Label" parent="."]
+visible = false
+texture_filter = 1
+offset_left = 4.0
+offset_top = -6.0
+offset_right = 24.0
+offset_bottom = 10.0
+theme_override_colors/font_color = Color(1, 0.94, 0.55, 1)
+theme_override_colors/font_outline_color = Color(0.0666667, 0.0745098, 0.0941176, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 10
+text = "x1"
+horizontal_alignment = 1
+vertical_alignment = 1

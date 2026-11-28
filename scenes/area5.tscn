@@ -5,7 +5,8 @@
 [ext_resource type="PackedScene" uid="uid://cxhvcxb6vcdn" path="res://scenes/transition.tscn" id="4_trans"]
 [ext_resource type="PackedScene" path="res://scenes/orc_enemy.tscn" id="5_orc"]
 [ext_resource type="PackedScene" uid="uid://c5vxqerf18nm1" path="res://scenes/treeFire.tscn" id="6_fire"]
-[ext_resource type="PackedScene" uid="uid://d1tem2p1ckup3" path="res://scenes/item_pickup.tscn" id="7_pickup"]
+[ext_resource type="PackedScene" uid="uid://chealpotion01" path="res://ItemCollectable/HealPotion.tscn" id="7_pickup"]
+[ext_resource type="PackedScene" uid="uid://cspeedboost01" path="res://ItemCollectable/SpeedBoost.tscn" id="12_speed"]
 [ext_resource type="Script" uid="uid://bldh4s5bool35" path="res://script/boss_gate.gd" id="8_gate_script"]
 [ext_resource type="Script" uid="uid://cdat3daqkcm5e" path="res://script/area_bgm.gd" id="9_area_bgm"]
 [ext_resource type="PackedScene" path="res://scenes/slime_enemy.tscn" id="10_slime"]
@@ -332,28 +333,21 @@ slime_color = 5
 
 [node name="PickupEntranceHeal" parent="." unique_id=1850005060 instance=ExtResource("7_pickup")]
 position = Vector2(432, 656)
-item_name = "Heal Potion"
 
 [node name="PickupCrystalHeal" parent="." unique_id=1850005062 instance=ExtResource("7_pickup")]
 position = Vector2(624, 240)
-item_name = "Heal Potion"
 pickup_amount = 2
 
-[node name="PickupForgeSpeed" parent="." unique_id=1850005063 instance=ExtResource("7_pickup")]
+[node name="PickupForgeSpeed" parent="." unique_id=1850005063 instance=ExtResource("12_speed")]
 position = Vector2(624, 1296)
-item_id = "speed_potion"
-item_name = "Speed Potion"
 pickup_amount = 2
 
 [node name="PickupSanctumHeal" parent="." unique_id=1850005064 instance=ExtResource("7_pickup")]
 position = Vector2(1968, 912)
-item_name = "Heal Potion"
 pickup_amount = 2
 
-[node name="PickupSanctumSpeed" parent="." unique_id=1850005065 instance=ExtResource("7_pickup")]
+[node name="PickupSanctumSpeed" parent="." unique_id=1850005065 instance=ExtResource("12_speed")]
 position = Vector2(2224, 912)
-item_id = "speed_potion"
-item_name = "Speed Potion"
 
 [node name="AreaBgm" type="Node" parent="." unique_id=1850005070]
 script = ExtResource("9_area_bgm")

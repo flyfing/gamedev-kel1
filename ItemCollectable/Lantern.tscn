@@ -1,27 +1,31 @@
-[gd_scene format=3 uid="uid://d1tem2p1ckup3"]
+[gd_scene format=3 uid="uid://bkp18rlbv6b1i"]
 
-[ext_resource type="Script" uid="uid://bvvkgh7g6kv1x" path="res://script/item_pickup.gd" id="1_pickup"]
-[ext_resource type="Texture2D" uid="uid://64sqbsgyqwra" path="res://assets/images/ui/icon_bow.png" id="2_yiukj"]
+[ext_resource type="Script" path="res://ItemCollectable/lantern_pickup.gd" id="1_lantern_script"]
+[ext_resource type="Texture2D" uid="uid://bn75bgsfdx51" path="res://assets/images/ui/icon_lantern.png" id="2_lantern_icon"]
 
-[sub_resource type="CircleShape2D" id="CircleShape2D_pickup"]
+[sub_resource type="CircleShape2D" id="CircleShape2D_lantern"]
 radius = 16.0
 
-[node name="ItemPickup" type="Area2D" unique_id=869815794]
-y_sort_enabled = true
+[node name="Lantern" type="Area2D"]
 texture_filter = 1
-script = ExtResource("1_pickup")
+y_sort_enabled = true
+script = ExtResource("1_lantern_script")
+item_id = "lantern"
+item_name = "Lentera Cahaya"
+icon_texture = ExtResource("2_lantern_icon")
 
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1244152633]
+[node name="Sprite2D" type="Sprite2D" parent="."]
 texture_filter = 1
 position = Vector2(0, -6)
 scale = Vector2(0.75, 0.75)
-texture = ExtResource("2_yiukj")
+texture = ExtResource("2_lantern_icon")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=771827343]
-shape = SubResource("CircleShape2D_pickup")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_lantern")
 
-[node name="PromptLabel" type="Label" parent="." unique_id=1256085247]
+[node name="PromptLabel" type="Label" parent="."]
 visible = false
+texture_filter = 1
 offset_left = -24.0
 offset_top = -34.0
 offset_right = 24.0
@@ -34,7 +38,7 @@ text = "[F]"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="AmountLabel" type="Label" parent="." unique_id=1656407541]
+[node name="AmountLabel" type="Label" parent="."]
 visible = false
 texture_filter = 1
 offset_left = 4.0

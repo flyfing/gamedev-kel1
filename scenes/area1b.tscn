@@ -11,7 +11,10 @@
 [ext_resource type="PackedScene" uid="uid://cxhvcxb6vcdn" path="res://scenes/transition.tscn" id="8_ug03p"]
 [ext_resource type="PackedScene" path="res://scenes/orc_enemy.tscn" id="10_314p5"]
 [ext_resource type="PackedScene" uid="uid://c5vxqerf18nm1" path="res://scenes/treeFire.tscn" id="11_mtxcv"]
-[ext_resource type="PackedScene" uid="uid://d1tem2p1ckup3" path="res://scenes/item_pickup.tscn" id="12_pickup"]
+[ext_resource type="PackedScene" uid="uid://chealpotion01" path="res://ItemCollectable/HealPotion.tscn" id="12_pickup"]
+[ext_resource type="PackedScene" uid="uid://cspeedboost01" path="res://ItemCollectable/SpeedBoost.tscn" id="17_speed"]
+[ext_resource type="PackedScene" uid="uid://cbombpickup01" path="res://ItemCollectable/Bomb.tscn" id="18_bomb"]
+[ext_resource type="PackedScene" uid="uid://clanternpickup01" path="res://ItemCollectable/Lantern.tscn" id="19_lantern"]
 [ext_resource type="Texture2D" uid="uid://buvcnirjcvi8h" path="res://assets/images/map/tileset_5levels/five_level_tileset_32x32.png" id="13_5lvls"]
 [ext_resource type="AudioStream" uid="uid://dcej188rahsx2" path="res://assets/sounds/music1.mp3" id="14_ts2cw"]
 [ext_resource type="Script" path="res://script/area_audio_player.gd" id="15_area_audio"]
@@ -687,26 +690,17 @@ slime_color = 1
 position = Vector2(1728, 1344)
 slime_color = 1
 
-[node name="PickupLantern" parent="." unique_id=1582346423 instance=ExtResource("12_pickup")]
+[node name="PickupLantern" parent="." unique_id=1582346423 instance=ExtResource("19_lantern")]
 position = Vector2(1312, 544)
-item_id = "lantern"
-
-[node name="PickupBow" parent="." unique_id=1290745736 instance=ExtResource("12_pickup")]
-position = Vector2(1728, 352)
-item_id = "bow"
 
 [node name="PickupHealPotion" parent="." unique_id=2142071138 instance=ExtResource("12_pickup")]
 position = Vector2(1792, 320)
-item_name = "Heal Potion"
 
-[node name="PickupBomb" parent="." unique_id=1353407135 instance=ExtResource("12_pickup")]
+[node name="PickupBomb" parent="." unique_id=1353407135 instance=ExtResource("18_bomb")]
 position = Vector2(1888, 1344)
-item_id = "bomb"
 
-[node name="PickupSpeedPotion" parent="." unique_id=704498269 instance=ExtResource("12_pickup")]
+[node name="PickupSpeedPotion" parent="." unique_id=704498269 instance=ExtResource("17_speed")]
 position = Vector2(1856, 1408)
-item_id = "speed_potion"
-item_name = "Speed Potion"
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=175417649]
 process_mode = 3

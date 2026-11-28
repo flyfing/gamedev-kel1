@@ -50,7 +50,6 @@ var _tex_active_frame: Texture2D = preload("res://assets/images/ui/slot_active_f
 var _tex_inactive_frame: Texture2D = preload("res://assets/images/ui/slot_inactive_frame.png")
 var _tex_sword: Texture2D = preload("res://assets/images/ui/icon_sword.png")
 var _tex_mighty_sword: Texture2D = preload("res://ItemCollectable/mighty_sword.png")
-var _tex_bow: Texture2D = preload("res://assets/images/ui/icon_bow.png")
 var _tex_potion: Texture2D = preload("res://assets/images/ui/icon_potion.png")
 var _tex_speed_potion: Texture2D = preload("res://assets/images/ui/icon_speed_potion.png")
 var _tex_bomb: Texture2D = preload("res://assets/images/ui/icon_bomb.png")
@@ -431,8 +430,6 @@ func create_item_data(item_id: String) -> RadialItemData:
 			return RadialItemData.create("sword", "Pedang Besi", RadialItemData.ItemType.MELEE, _tex_sword, -1, 0.0, 15, 0)
 		"mighty_sword":
 			return RadialItemData.create("mighty_sword", "Mighty Sword", RadialItemData.ItemType.MELEE, _tex_mighty_sword, -1, 0.0, 30, 0)
-		"bow":
-			return RadialItemData.create("bow", "Busur Kayu", RadialItemData.ItemType.RANGED, _tex_bow, -1, 0.35, 12, 0)
 		"heal_potion", "potion":
 			return RadialItemData.create("heal_potion", "Heal Potion", RadialItemData.ItemType.CONSUMABLE, _tex_potion, 1, 0.0, 0, 25, 10, 0.0, 0.0)
 		"speed_potion":

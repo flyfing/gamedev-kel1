@@ -5,7 +5,8 @@
 [ext_resource type="PackedScene" uid="uid://cxhvcxb6vcdn" path="res://scenes/transition.tscn" id="3_sa6wt"]
 [ext_resource type="PackedScene" path="res://scenes/orc_enemy.tscn" id="4_7gem7"]
 [ext_resource type="PackedScene" uid="uid://c5vxqerf18nm1" path="res://scenes/treeFire.tscn" id="5_x701v"]
-[ext_resource type="PackedScene" uid="uid://d1tem2p1ckup3" path="res://scenes/item_pickup.tscn" id="6_7e4l3"]
+[ext_resource type="PackedScene" uid="uid://chealpotion01" path="res://ItemCollectable/HealPotion.tscn" id="6_7e4l3"]
+[ext_resource type="PackedScene" uid="uid://cspeedboost01" path="res://ItemCollectable/SpeedBoost.tscn" id="10_speed"]
 [ext_resource type="AudioStream" uid="uid://cwjuc8nc8u1oj" path="res://assets/sounds/music2.mp3" id="7_music2"]
 [ext_resource type="Script" uid="uid://bioomvqwx4xen" path="res://script/area_audio_player.gd" id="8_area_audio"]
 [ext_resource type="PackedScene" path="res://scenes/slime_enemy.tscn" id="9_slime"]
@@ -275,29 +276,23 @@ scale = Vector2(0.16, 0.16)
 
 [node name="PickupAlcoveHeal" parent="." unique_id=1305140701 instance=ExtResource("6_7e4l3")]
 position = Vector2(544, 256)
-item_name = "Heal Potion"
 
-[node name="PickupGardenSpeed" parent="." unique_id=1305140702 instance=ExtResource("6_7e4l3")]
+[node name="PickupGardenSpeed" parent="." unique_id=1305140702 instance=ExtResource("10_speed")]
 position = Vector2(1760, 320)
-item_id = "speed_potion"
-item_name = "Speed Potion"
 
 [node name="PickupGardenHeal" parent="." unique_id=1305140703 instance=ExtResource("6_7e4l3")]
 position = Vector2(1824, 320)
 
 [node name="PickupSouthHeal" parent="." unique_id=1305140704 instance=ExtResource("6_7e4l3")]
 position = Vector2(640, 2016)
-item_name = "Heal Potion"
 pickup_amount = 2
 
 [node name="PickupArenaHeal" parent="." unique_id=1305140705 instance=ExtResource("6_7e4l3")]
 position = Vector2(3200, 576)
-item_name = "Heal Potion"
 pickup_amount = 2
 
-[node name="PickupEastCavermSpeed" parent="." unique_id=1305140706 instance=ExtResource("6_7e4l3")]
+[node name="PickupEastCavermSpeed" parent="." unique_id=1305140706 instance=ExtResource("10_speed")]
 position = Vector2(3136, 1504)
-item_id = "speed_potion"
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1305140799]
 process_mode = 3

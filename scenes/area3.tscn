@@ -5,11 +5,13 @@
 [ext_resource type="PackedScene" uid="uid://cxhvcxb6vcdn" path="res://scenes/transition.tscn" id="3_trans"]
 [ext_resource type="PackedScene" path="res://scenes/orc_enemy.tscn" id="4_orc"]
 [ext_resource type="PackedScene" uid="uid://c5vxqerf18nm1" path="res://scenes/treeFire.tscn" id="5_fire"]
-[ext_resource type="PackedScene" uid="uid://d1tem2p1ckup3" path="res://scenes/item_pickup.tscn" id="6_pickup"]
+[ext_resource type="PackedScene" uid="uid://chealpotion01" path="res://ItemCollectable/HealPotion.tscn" id="6_pickup"]
 [ext_resource type="AudioStream" uid="uid://cb4tyn7h20j7i" path="res://assets/sounds/music3.mp3" id="7_u7jvg"]
 [ext_resource type="Script" uid="uid://bioomvqwx4xen" path="res://script/area_audio_player.gd" id="8_area_audio"]
 [ext_resource type="PackedScene" path="res://scenes/slime_enemy.tscn" id="9_slime"]
 [ext_resource type="PackedScene" path="res://scenes/area3_ambush_gate.tscn" id="10_ambush"]
+[ext_resource type="PackedScene" uid="uid://cspeedboost01" path="res://ItemCollectable/SpeedBoost.tscn" id="11_speed"]
+[ext_resource type="PackedScene" uid="uid://cbombpickup01" path="res://ItemCollectable/Bomb.tscn" id="12_bomb"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_5lvls"]
 texture = ExtResource("1_5lvls")
@@ -246,7 +248,6 @@ attack_damage = 18
 
 [node name="PickupCaveExitHeal" parent="." unique_id=1830003050 instance=ExtResource("6_pickup")]
 position = Vector2(160, 1280)
-item_name = "Heal Potion"
 
 [node name="SlimePurple1" parent="." unique_id=1830003045 instance=ExtResource("9_slime")]
 position = Vector2(640, 1344)
@@ -300,34 +301,25 @@ slime_color = 3
 position = Vector2(2266, 665)
 slime_color = 3
 
-[node name="PickupPurpleSpeed" parent="." unique_id=1830003051 instance=ExtResource("6_pickup")]
+[node name="PickupPurpleSpeed" parent="." unique_id=1830003051 instance=ExtResource("11_speed")]
 position = Vector2(640, 512)
-item_id = "speed_potion"
-item_name = "Speed Potion"
 
-[node name="PickupTransitionBomb" parent="." unique_id=1830003052 instance=ExtResource("6_pickup")]
+[node name="PickupTransitionBomb" parent="." unique_id=1830003052 instance=ExtResource("12_bomb")]
 position = Vector2(1184, 544)
-item_id = "bomb"
-item_name = "Bomb"
 
 [node name="PickupTransitionHeal" parent="." unique_id=1830003053 instance=ExtResource("6_pickup")]
 position = Vector2(1312, 1408)
-item_name = "Heal Potion"
 
 [node name="PickupPurpleGroveHeal" parent="." unique_id=1830003054 instance=ExtResource("6_pickup")]
 position = Vector2(1760, 576)
-item_name = "Heal Potion"
 pickup_amount = 2
 
-[node name="PickupSanctumSpeed" parent="." unique_id=1830003055 instance=ExtResource("6_pickup")]
-position = Vector2(2176, 1184)
-item_id = "speed_potion"
-item_name = "Speed Potion"
+[node name="PickupSanctumSpeed" parent="." unique_id=1830003055 instance=ExtResource("11_speed")]
+position = Vector2(2128, 1346)
 pickup_amount = 2
 
 [node name="Area3AmbushGate" parent="." unique_id=1830003060 instance=ExtResource("10_ambush")]
 position = Vector2(2368, 1344)
-guardian_offsets = null
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=277966488]
 process_mode = 3
